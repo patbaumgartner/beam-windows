@@ -27,8 +27,8 @@ if ($env:LOCALAPPDATA -and (Test-Path "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet
 }
 
 $publishDirs = @(
-    (Join-Path $root "src\Beam.Tray\bin\Release\net10.0-windows\publish"),
-    (Join-Path $root "src\Beam.Cli\bin\Release\net10.0-windows\publish")
+    (Join-Path $root "src\Beam.Tray\bin\Release\net11.0-windows\publish"),
+    (Join-Path $root "src\Beam.Cli\bin\Release\net11.0-windows\publish")
 )
 foreach ($dir in $publishDirs) {
     if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }

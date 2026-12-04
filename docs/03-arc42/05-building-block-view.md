@@ -10,25 +10,25 @@
 
 ```
 +--------------------------------------------------------------------------+
-| Beam.Tray   (net10.0-windows, WinForms)    Beam.Cli (net10.0-windows)     |
+| Beam.Tray   (net11.0-windows, WinForms)    Beam.Cli (net11.0-windows)     |
 |  Program, TrayService, TrayPresentation     Program, CliApp, CommandLine  |
 |  composition root                           composition root            |
 +------------------------------+---------------------------+---------------+
                                |                           |
 +------------------------------v---------------------------v---------------+
-| Beam.App   (net10.0, no UI, no P/Invoke)                                  |
+| Beam.App   (net11.0, no UI, no P/Invoke)                                  |
 |  PresentationManager · SessionManager · JournalStore · FileLogSink        |
 |  talks only to Beam.Core ports                                            |
 +------------------------------+-------------------------------------------+
                                |
 +------------------------------v-------------------------------------------+
-| Beam.Windows   (net10.0-windows)                                          |
+| Beam.Windows   (net11.0-windows)                                          |
 |  DisplayInventory · DisplayMonitor · DisplayModeController                |
 |  WindowsDpiController · NightLightController · DisplayNative              |
 +------------------------------+-------------------------------------------+
                                |
 +------------------------------v-------------------------------------------+
-| Beam.Core   (net10.0, portable)                                           |
+| Beam.Core   (net11.0, portable)                                           |
 |  DisplayTopology · TriggerCondition · AspectRatio · DpiScaleLadder        |
 |  ScalePlanner · NightLightBlobCodec · StartupCommand · Ports · Log        |
 +--------------------------------------------------------------------------+
@@ -36,7 +36,7 @@
 
 Arrows point at *references*. `Beam.Tray` and `Beam.Cli` both reference Core, App and
 Windows; nothing references the composition roots. `Beam.App` and `Beam.Core` target plain
-`net10.0`, so they cannot accidentally compile a Windows-only API.
+`net11.0`, so they cannot accidentally compile a Windows-only API.
 
 ## 5.2 Beam.Core — the portable domain
 

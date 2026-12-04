@@ -31,9 +31,9 @@ The repository uses [arc42](docs/03-arc42) documentation and records decisions a
 
 | Path | Purpose |
 |---|---|
-| `src/Beam.Core` | Pure domain + ports + logging abstraction (net10.0, no Windows) |
-| `src/Beam.App`  | UI-free application layer: session, presentation sequence, journal, file logging (net10.0, no Windows) |
-| `src/Beam.Windows` | Thin Win32/WinRT adapters that implement the Core ports (net10.0-windows) |
+| `src/Beam.Core` | Pure domain + ports + logging abstraction (net11.0, no Windows) |
+| `src/Beam.App`  | UI-free application layer: session, presentation sequence, journal, file logging (net11.0, no Windows) |
+| `src/Beam.Windows` | Thin Win32/WinRT adapters that implement the Core ports (net11.0-windows) |
 | `src/Beam.Tray` | WinForms tray composition root (`Beam.exe`) |
 | `src/Beam.Cli`  | CLI composition root (`Beam.Cli.exe`, invoked as `beam`) |
 | `tests/` | Six xUnit projects: Core, App, Windows, Tray, CLI, Architecture (519 tests) |

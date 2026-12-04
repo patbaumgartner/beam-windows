@@ -33,7 +33,7 @@
   <!-- App layer -->
   <rect x="180" y="210" width="400" height="120" rx="10" fill="#fdf3e3" stroke="#b7791f" stroke-width="1.5"/>
   <text x="380" y="236" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Beam.App</text>
-  <text x="380" y="254" text-anchor="middle" font-size="11" fill="#5b6b7a">orchestration via ports — net10.0, no Windows types</text>
+  <text x="380" y="254" text-anchor="middle" font-size="11" fill="#5b6b7a">orchestration via ports — net11.0, no Windows types</text>
   <g font-size="11" fill="#1f2933">
     <rect x="200" y="270" width="110" height="40" rx="6" fill="#ffffff" stroke="#d3a94e"/>
     <text x="255" y="294" text-anchor="middle">SessionManager</text>
@@ -49,7 +49,7 @@
   <!-- Core layer -->
   <rect x="120" y="386" width="520" height="130" rx="10" fill="#e9f7ef" stroke="#2f855a" stroke-width="1.5"/>
   <text x="380" y="412" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Beam.Core — the domain</text>
-  <text x="380" y="430" text-anchor="middle" font-size="11" fill="#5b6b7a">net10.0 · pure C# · no P/Invoke, no WinForms</text>
+  <text x="380" y="430" text-anchor="middle" font-size="11" fill="#5b6b7a">net11.0 · pure C# · no P/Invoke, no WinForms</text>
   <g font-size="11" fill="#1f2933">
     <rect x="140" y="446" width="110" height="40" rx="6" fill="#ffffff" stroke="#68a97e"/>
     <text x="195" y="464" text-anchor="middle">Display topology</text>

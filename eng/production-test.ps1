@@ -10,10 +10,10 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $evidenceDir = Join-Path $repoRoot 'artifacts\production-tests'
-$cli = Join-Path $repoRoot 'src\Beam.Cli\bin\Release\net10.0-windows\Beam.Cli.exe'
-$tray = Join-Path $repoRoot 'src\Beam.Tray\bin\Release\net10.0-windows\Beam.exe'
-$coreAssembly = Join-Path $repoRoot 'src\Beam.Core\bin\Release\net10.0\Beam.Core.dll'
-$windowsAssembly = Join-Path $repoRoot 'src\Beam.Windows\bin\Release\net10.0-windows\Beam.Windows.dll'
+$cli = Join-Path $repoRoot 'src\Beam.Cli\bin\Release\net11.0-windows\Beam.Cli.exe'
+$tray = Join-Path $repoRoot 'src\Beam.Tray\bin\Release\net11.0-windows\Beam.exe'
+$coreAssembly = Join-Path $repoRoot 'src\Beam.Core\bin\Release\net11.0\Beam.Core.dll'
+$windowsAssembly = Join-Path $repoRoot 'src\Beam.Windows\bin\Release\net11.0-windows\Beam.Windows.dll'
 $beamDir = Join-Path $env:LOCALAPPDATA 'Beam'
 $settingsPath = Join-Path $beamDir 'settings.json'
 $journalPath = Join-Path $beamDir 'journal.json'
@@ -280,7 +280,7 @@ function Invoke-HardwareProduction {
         Wait-DisplayCount $externalCount | Out-Null
         $clone = Get-LiveStatus
         if (-not $clone.needsFix) {
-            $spike = Join-Path $repoRoot 'spikes\S6.DuplicateApply\bin\Release\net10.0-windows\S6.DuplicateApply.exe'
+            $spike = Join-Path $repoRoot 'spikes\S6.DuplicateApply\bin\Release\net11.0-windows\S6.DuplicateApply.exe'
             Assert-True (Test-Path $spike) 'The S6 mode probe is missing; build Beam.sln first.'
             & $spike mode '\\.\DISPLAY1' 3840x2400 --yes | Out-Null
         }

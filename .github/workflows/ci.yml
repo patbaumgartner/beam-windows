@@ -136,10 +136,10 @@ jobs:
           cache-dependency-path: '**/*.csproj'
 
       - name: Publish self-contained tray
-        run: dotnet publish src/Beam.Tray -c Release -r win-x64 --self-contained true -o src/Beam.Tray/bin/Release/net10.0-windows/publish
+        run: dotnet publish src/Beam.Tray -c Release -r win-x64 --self-contained true -o src/Beam.Tray/bin/Release/net11.0-windows/publish
 
       - name: Publish self-contained CLI
-        run: dotnet publish src/Beam.Cli -c Release -r win-x64 --self-contained true -o src/Beam.Cli/bin/Release/net10.0-windows/publish
+        run: dotnet publish src/Beam.Cli -c Release -r win-x64 --self-contained true -o src/Beam.Cli/bin/Release/net11.0-windows/publish
 
       - name: Build installer with Inno Setup
         shell: pwsh

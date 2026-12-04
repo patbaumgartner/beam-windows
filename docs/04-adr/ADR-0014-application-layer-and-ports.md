@@ -14,7 +14,7 @@ inside `Beam.Tray`. That worked, but two problems were becoming structural:
    presentation" meant "construct a tray".
 2. **The sequencing touched Windows directly.** The apply/restore code in the tray called
    display, DPI and Night Light adapters directly. Because those only exist on
-   `net10.0-windows`, the *whole* sequencing layer was pinned to Windows — even the parts
+   `net11.0-windows`, the *whole* sequencing layer was pinned to Windows — even the parts
    that were pure decisions.
 
 We want the presentation engine to be (a) host-independent, (b) unit-tested without a
@@ -22,7 +22,7 @@ projector or a UI thread, and (c) liftable into PowerToys/PowerDisplay as-is (AD
 
 ## Decision
 
-Introduce **`Beam.App`**, a plain `net10.0` project (no `-windows` suffix, no WinForms, no
+Introduce **`Beam.App`**, a plain `net11.0` project (no `-windows` suffix, no WinForms, no
 P/Invoke, no `Beam.Windows` reference) that owns:
 
 - `PresentationManager` — the apply → active → disconnect → restore sequences,
@@ -57,7 +57,7 @@ portable layers' source for `System.Windows.Forms`, `[DllImport]`, `[LibraryImpo
   (519 tests at Phase 1, ~96% line coverage in Core and App).
 - PowerToys can lift Core + App without carrying any UI or Win32 code.
 - The tray becomes a thin shell; the CLI shares the same engine.
-- `net10.0` (non-`-windows`) is a compile-time guarantee the portable layers cannot touch a
+- `net11.0` (non-`-windows`) is a compile-time guarantee the portable layers cannot touch a
   Windows-only API.
 
 **Negative**

@@ -284,7 +284,7 @@ Tray 161) — was 826 at the issue-#1 fix.
   `high-beam.png` the tray draws at the shell's DPI size, and `assets/beam-256.png`.
   Reads on both light and dark taskbars.
 - **Decoupled into five projects.** The presentation engine moved from inside the tray
-  into a UI-free `Beam.App` layer (net10.0) that talks only to ports declared in
+  into a UI-free `Beam.App` layer (net11.0) that talks only to ports declared in
   `Beam.Core.Ports`. `Beam.Windows` is now the single home for Win32/WinRT adapters;
   `Beam.Tray` and `Beam.Cli` are thin composition roots. The whole apply → active →
   disconnect → restore cycle is unit-tested with fakes — no projector, no screen

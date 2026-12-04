@@ -14,7 +14,7 @@ Beam needs one per-user settings file. Requirements that accumulated over Phases
 - Coexist with future versions: a newer Beam may add keys; an older Beam must not
   delete them (unknown-key preservation), and must not choke on a newer schema
   version.
-- Stay in `Beam.App` (portable `net10.0`, fake-testable) — so no Win32, no
+- Stay in `Beam.App` (portable `net11.0`, fake-testable) — so no Win32, no
   `Environment.SpecialFolder` magic beyond a plain path.
 - C1 added six new optional fields (`TimedPauseMinutes`, `RestoreOnDisconnect`,
   `DpiTargetPercent`, `PreferNativeMode`, `KnownDevices`, `FirstRunToastShown`) without

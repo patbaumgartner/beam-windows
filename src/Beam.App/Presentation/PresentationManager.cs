@@ -21,7 +21,7 @@ namespace Beam.App.Presentation;
 /// Every platform touch goes through a Core port (<see cref="IDisplayChangeSource"/>,
 /// <see cref="ITopologySource"/>, <see cref="IDisplayModeController"/>,
 /// <see cref="IDpiController"/>, <see cref="INightLightController"/>). This project targets
-/// plain <c>net10.0</c> and contains no P/Invoke, no WinForms, and no Windows-only types,
+/// plain <c>net11.0</c> and contains no P/Invoke, no WinForms, and no Windows-only types,
 /// so the whole orchestration is unit-testable with fakes.
 /// </para>
 /// <para>

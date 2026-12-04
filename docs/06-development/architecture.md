@@ -10,11 +10,11 @@ without a projector, and the platform code must be small enough to read in one s
 ## Dependency rule
 
 ```
-Beam.Core          (net10.0)            domain + ports + logging abstraction
+Beam.Core          (net11.0)            domain + ports + logging abstraction
    ▲
-   ├── Beam.App    (net10.0)            orchestration, journal, file logging
+   ├── Beam.App    (net11.0)            orchestration, journal, file logging
    │      ▲
-   ├── Beam.Windows (net10.0-windows)   Win32/WinRT adapters
+   ├── Beam.Windows (net11.0-windows)   Win32/WinRT adapters
    │      ▲
    └──────┴── Beam.Tray / Beam.Cli      composition roots (no inbound references)
 ```
@@ -95,7 +95,7 @@ running waits for it and then restores; the UI thread never blocks on a display 
    The tray updates UI from `StateChanged`; it does not log the transition again.
 3. **`ApplyNow` is a manual override.** It does not consult the automatic trigger; the
    automatic path (`OnDisplayChanged`, `CheckCurrentState`) does.
-4. **Portable layers stay portable.** No `net10.0-windows` target, no UI types, no
+4. **Portable layers stay portable.** No `net11.0-windows` target, no UI types, no
    P/Invoke in Core or App.
 5. **Best-effort steps still restore.** A rejected mode change does not abort the session;
    the session still owns a restore path.

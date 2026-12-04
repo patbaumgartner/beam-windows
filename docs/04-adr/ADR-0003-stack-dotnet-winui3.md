@@ -46,15 +46,15 @@ core, upstream compatibility with PowerToys (C#/.NET + C++/WinRT, WinUI 3 settin
 If startup footprint becomes a problem, split into a tiny native tray host + .NET core
 loaded on demand. Not justified now.
 
-## 2026-11-01 addendum — shipped 0.1.0: net10.0, WinForms tray, Inno Setup, Beam.App
+## 2026-11-01 addendum — shipped 0.1.0: net11.0, WinForms tray, Inno Setup, Beam.App
 
 The original addendum (2026-10-30) was aspirational. Here is what actually shipped:
 
-- **Runtime:** .NET 10 (net10.0-windows for Tray/Windows; net10.0 for Core/App; no net8.0).
+- **Runtime:** .NET 10 (net11.0-windows for Tray/Windows; net11.0 for Core/App; no net8.0).
 - **Tray:** `Beam.Tray` is WinForms, not WinUI 3, and is the permanent composition root for
   the MVP. It is thin (no domain logic), and the plan to replace it with a WinUI 3 host
   remains a Phase 2/3 idea, not the 0.1.0 deliverable.
-- **App layer:** `Beam.App` (net10.0) exists as a separate project between Core and Windows,
+- **App layer:** `Beam.App` (net11.0) exists as a separate project between Core and Windows,
   not as a WinUI 3 app. Its `PresentationManager` and `SessionManager` are plain classes that
   can be hosted by WinForms, a CLI or a future WinUI 3 shell. This is ADR-0014.
 - **Packaging:** Inno Setup (MSIX was planned but deferred; see the roadmap). The tray

@@ -56,7 +56,7 @@ removed.
 
 - Simplicity: one capture cadence, no event-burst coalescing, no reconcile
   timer to test.
-- Testability: the whole engine (`Beam.App`) is `net10.0`, portable, and
+- Testability: the whole engine (`Beam.App`) is `net11.0`, portable, and
   unit-tested with fakes; an event-driven detection layer would require a UI
   thread / real device events.
 - Latency: 250 ms polling detects a connect in at most ~250 ms, comfortably

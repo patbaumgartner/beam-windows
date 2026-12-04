@@ -20,7 +20,7 @@ the fakes are wired, how coverage is collected) live in
 
 ## 2. Automated levels
 
-### 2.1 Unit — `net10.0`, fast, no OS
+### 2.1 Unit — `net11.0`, fast, no OS
 
 | Suite | Typical cases |
 |---|---|
@@ -28,7 +28,7 @@ the fakes are wired, how coverage is collected) live in
 | `Beam.App.Tests` | Session transitions, apply/restore ordering, journal before mutation, recovery on launch, pause semantics, failure paths (`ApplyNow` override), `FileLogSink` formats and no-throw guarantee |
 | `Beam.Architecture.Tests` | Project-reference rules; no WinForms/P/Invoke/`Microsoft.Win32` in portable layers; composition roots have no inbound references |
 
-### 2.2 Adapter contracts — `net10.0-windows`, no mutation
+### 2.2 Adapter contracts — `net11.0-windows`, no mutation
 
 `Beam.Windows.Tests` covers the parts of the adapter layer that are pure or externally
 observable without changing a display:
@@ -40,7 +40,7 @@ observable without changing a display:
   polls, capture failure does not stop the loop, `Stop`/`Dispose` are idempotent and
   terminal.
 
-### 2.3 CLI — `net10.0-windows`, no process
+### 2.3 CLI — `net11.0-windows`, no process
 
 `Beam.Cli.Tests` drives `CliApp` with fake ports and `StringWriter`, so every command,
 usage error, exit code and JSON shape is asserted without spawning a process or touching
@@ -53,7 +53,7 @@ the real display:
 - `nightlight on|off`,
 - unknown command, missing arguments, help.
 
-### 2.4 Tray text — `net10.0-windows`
+### 2.4 Tray text — `net11.0-windows`
 
 `Beam.Tray.Tests` covers `TrayPresentation`, the pure mapping from session state to menu
 text and icon. WinForms control creation needs a message pump and the shell, so the

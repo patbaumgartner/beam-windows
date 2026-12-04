@@ -7,12 +7,12 @@ Beam's test suite is split along the same lines as the production code. The rule
 
 | Project | Targets | What it covers |
 |---|---|---|
-| `tests/Beam.Core.Tests` | `net10.0` | Aspect classification, trigger, topology model, DPI ladder/planner, Night Light codec, startup command, percentiles, hotkey parsing incl. the reserved `Win+P`, `PresentationTopology` parsing |
-| `tests/Beam.App.Tests` | `net10.0` | Session state machine, presentation sequencing (mirror/extend, simulated presentation), journal, file log sink, settings store incl. concurrent saves — all through fake ports |
-| `tests/Beam.Windows.Tests` | `net10.0-windows` | 16:9 mode ranking, extend-path selection, LUID/rational helpers, DEVMODE construction, display-monitor polling contract + stress |
-| `tests/Beam.Cli.Tests` | `net10.0-windows` | Argument parsing, every command, exit codes, JSON shape |
-| `tests/Beam.Tray.Tests` | `net10.0-windows` | Tray text mapping, pause/resume labels, startup command, session/journal contracts, brand-icon colours, concurrency stress, projector-screen UI |
-| `tests/Beam.Architecture.Tests` | `net10.0` | Project-reference and portability rules from [architecture.md](architecture.md), composition-root binary-name collision guard |
+| `tests/Beam.Core.Tests` | `net11.0` | Aspect classification, trigger, topology model, DPI ladder/planner, Night Light codec, startup command, percentiles, hotkey parsing incl. the reserved `Win+P`, `PresentationTopology` parsing |
+| `tests/Beam.App.Tests` | `net11.0` | Session state machine, presentation sequencing (mirror/extend, simulated presentation), journal, file log sink, settings store incl. concurrent saves — all through fake ports |
+| `tests/Beam.Windows.Tests` | `net11.0-windows` | 16:9 mode ranking, extend-path selection, LUID/rational helpers, DEVMODE construction, display-monitor polling contract + stress |
+| `tests/Beam.Cli.Tests` | `net11.0-windows` | Argument parsing, every command, exit codes, JSON shape |
+| `tests/Beam.Tray.Tests` | `net11.0-windows` | Tray text mapping, pause/resume labels, startup command, session/journal contracts, brand-icon colours, concurrency stress, projector-screen UI |
+| `tests/Beam.Architecture.Tests` | `net11.0` | Project-reference and portability rules from [architecture.md](architecture.md), composition-root binary-name collision guard |
 
 Current totals: **1017 tests** (Architecture 11, Core 354, Cli 117, Windows 101, App 273,
 Tray 161). Run them with:

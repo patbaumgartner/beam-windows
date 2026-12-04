@@ -55,7 +55,7 @@ try {
         throw "Failed to build mutation tester."
     }
 
-    $toolDll = "$repoRoot\eng\MutationTester\bin\Release\net10.0\MutationTester.dll"
+    $toolDll = "$repoRoot\eng\MutationTester\bin\Release\net11.0\MutationTester.dll"
 
     $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $reportPath = if ($Output) { $Output } else { "$env:TEMP\beam-mutation-report-$timestamp.json" }

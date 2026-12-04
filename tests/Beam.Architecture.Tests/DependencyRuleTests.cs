@@ -105,7 +105,7 @@ public class DependencyRuleTests
         XDocument doc = XDocument.Load(ProjectPath(projectName));
         string? framework = doc.Descendants("TargetFramework").FirstOrDefault()?.Value;
 
-        Assert.Equal("net10.0", framework);
+        Assert.Equal("net11.0", framework);
     }
 
     [Theory]

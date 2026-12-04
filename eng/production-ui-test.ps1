@@ -5,8 +5,8 @@ param()
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$probe = Join-Path $repoRoot 'eng\ProductionUiProbe\bin\Release\net10.0-windows\ProductionUiProbe.exe'
-$beam = Join-Path $repoRoot 'src\Beam.Tray\bin\Release\net10.0-windows\Beam.exe'
+$probe = Join-Path $repoRoot 'eng\ProductionUiProbe\bin\Release\net11.0-windows\ProductionUiProbe.exe'
+$beam = Join-Path $repoRoot 'src\Beam.Tray\bin\Release\net11.0-windows\Beam.exe'
 $evidenceDir = Join-Path $repoRoot 'artifacts\production-tests'
 $settingsPath = Join-Path $env:LOCALAPPDATA 'Beam\settings.json'
 $runKeyPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'

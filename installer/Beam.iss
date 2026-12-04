@@ -2,7 +2,7 @@
 ; Build with ISCC.exe (Inno Setup 6.3+) or via the GitHub Actions release workflow.
 ; Usage:
 ;   ISCC.exe installer\Beam.iss
-;   (expects publish output at src\Beam.Tray\bin\Release\net10.0-windows\publish)
+;   (expects publish output at src\Beam.Tray\bin\Release\net11.0-windows\publish)
 
 #ifndef MyAppVersion
   #define MyAppVersion "0.3.2"
@@ -11,8 +11,8 @@
 #define MyAppPublisher "Patrick Baumgartner"
 #define MyAppPublisherUrl "https://github.com/patbaumgartner/beam-windows"
 #define MyAppExeName "Beam.exe"
-#define MyAppDir "..\src\Beam.Tray\bin\Release\net10.0-windows\publish"
-#define MyCliDir "..\src\Beam.Cli\bin\Release\net10.0-windows\publish"
+#define MyAppDir "..\src\Beam.Tray\bin\Release\net11.0-windows\publish"
+#define MyCliDir "..\src\Beam.Cli\bin\Release\net11.0-windows\publish"
 #ifndef OutputDir
   #define OutputDir "..\artifacts"
 #endif

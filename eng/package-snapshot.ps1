@@ -24,8 +24,8 @@ if ([string]::IsNullOrWhiteSpace($OutputDir)) {
 }
 New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 
-$trayPublish = Join-Path $root "src\Beam.Tray\bin\Release\net10.0-windows\publish"
-$cliPublish  = Join-Path $root "src\Beam.Cli\bin\Release\net10.0-windows\publish"
+$trayPublish = Join-Path $root "src\Beam.Tray\bin\Release\net11.0-windows\publish"
+$cliPublish  = Join-Path $root "src\Beam.Cli\bin\Release\net11.0-windows\publish"
 $expected = @(
     @{ Dir = $trayPublish; Exe = "Beam.exe" },
     @{ Dir = $cliPublish; Exe = "Beam.Cli.exe" }
