@@ -6,22 +6,19 @@ namespace Beam.Core.Tests;
 /// Tests for the tray's lifetime single-instance mutex. Cross-process display operations
 /// use DisplayOperationLock instead. Tests always use a unique mutex name so parallel runs
 /// never contend on the production Local\ lock.
-/// 
-/// NOTE: These tests use named mutexes with Local\ kernel namespace which requires
-/// Windows kernel support. Some tests are skipped on non-Windows platforms.
 /// </summary>
 public class SingleInstanceLockTests
 {
     private static string UniqueName() => "Beam.Tests." + Guid.NewGuid().ToString("N");
 
-    [Fact(Skip = "Named mutexes with Local\\ namespace are Windows-only")]
+    [Fact]
     public void MutexName_IsTheSharedLocalSessionName()
     {
         // Both composition roots must agree on this exact name (A1).
         Assert.Equal(@"Local\Beam.SingleInstance", SingleInstanceLock.MutexName);
     }
 
-    [Fact(Skip = "Named mutexes with Local\\ namespace are Windows-only")]
+    [Fact]
     public void TryAcquire_ReturnsLease_WhenFree()
     {
         using IDisposable? lease = SingleInstanceLock.TryAcquire(mutexName: UniqueName());
@@ -29,7 +26,7 @@ public class SingleInstanceLockTests
         Assert.NotNull(lease);
     }
 
-    [Fact(Skip = "Named mutexes with Local\\ namespace are Windows-only")]
+    [Fact]
     public void TryAcquire_ReturnsNull_WhenHeld_AndSucceedsAgainAfterRelease()
     {
         string name = UniqueName();
@@ -69,7 +66,7 @@ public class SingleInstanceLockTests
         Assert.NotNull(third);
     }
 
-    [Fact(Skip = "Named mutexes with Local\\ namespace are Windows-only")]
+    [Fact]
     public void TryAcquire_TreatsAbandonedMutex_AsAcquired()
     {
         string name = UniqueName();
@@ -89,7 +86,7 @@ public class SingleInstanceLockTests
         Assert.NotNull(lease);
     }
 
-    [Fact(Skip = "Named mutexes with Local\\ namespace are Windows-only")]
+    [Fact]
     public void Lease_Dispose_IsIdempotent()
     {
         IDisposable? lease = SingleInstanceLock.TryAcquire(mutexName: UniqueName());
