@@ -10,7 +10,7 @@ core, upstream compatibility with PowerToys (C#/.NET + C++/WinRT, WinUI 3 settin
 
 ## Decision
 
-- **Language/runtime:** C# 13 on .NET 9 (move to .NET 10 when PowerToys does).
+- **Language/runtime:** C# 13 on .NET 11.
 - **UI:** WinUI 3 (Windows App SDK) for settings/diagnostics; tray via Win32 interop
   (`Shell_NotifyIcon`) or a thin library.
 - **Interop:** CsWin32 source generator for `user32`/`gdi32`/`setupapi`; no hand-written
@@ -50,7 +50,7 @@ loaded on demand. Not justified now.
 
 The original addendum (2026-10-30) was aspirational. Here is what actually shipped:
 
-- **Runtime:** .NET 10 (net11.0-windows for Tray/Windows; net11.0 for Core/App; no net8.0).
+- **Runtime:** .NET 11 (net11.0-windows for Tray/Windows; net11.0 for Core/App; no net8.0).
 - **Tray:** `Beam.Tray` is WinForms, not WinUI 3, and is the permanent composition root for
   the MVP. It is thin (no domain logic), and the plan to replace it with a WinUI 3 host
   remains a Phase 2/3 idea, not the 0.1.0 deliverable.

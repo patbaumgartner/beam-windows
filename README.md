@@ -5,7 +5,7 @@
 [![CI](https://github.com/patbaumgartner/beam-windows/actions/workflows/ci.yml/badge.svg)](https://github.com/patbaumgartner/beam-windows/actions/workflows/ci.yml)
 [![Release](https://github.com/patbaumgartner/beam-windows/actions/workflows/release.yml/badge.svg)](https://github.com/patbaumgartner/beam-windows/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-10-blueviolet)](global.json)
+[![.NET](https://img.shields.io/badge/.NET-11-blueviolet)](global.json)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 Beam is a small, per-user Windows tray app that gives you a **presentation state** the
@@ -97,7 +97,7 @@ attribution, and a `SHA256SUMS.txt` file for integrity verification.
 
 ### Build from source
 
-[.NET 10 SDK](https://dot.net) is required (version pinned in `global.json`).
+[.NET 11 SDK](https://dot.net) is required (version pinned in `global.json`).
 
 ```powershell
 git clone https://github.com/patbaumgartner/beam-windows.git

@@ -29,7 +29,7 @@
 
 ## 2.3 Conventions
 
-- C# 13 / .NET 9 (or .NET 10 if PowerToys has moved), nullable enabled, warnings as errors.
+- C# 13 / .NET 11, nullable enabled, warnings as errors.
 - `StyleCop`/PowerToys `.editorconfig` rules.
 - One public type per file; `internal` by default; `sealed` by default.
 - Async all the way; no `.Result`/`.Wait()`.
