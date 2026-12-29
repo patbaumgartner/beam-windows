@@ -744,7 +744,8 @@ public sealed class PresentationManager : IDisposable
         }
 
         _pauseUntilUtc = _clock() + duration;
-        _pauseTimer = new Timer(_ => OnPauseTimerElapsed(), null, duration, Timeout.InfiniteTimeSpan);
+        // A timer can fire before the wall-clock deadline; retry rather than losing the resume.
+        _pauseTimer = new Timer(_ => OnPauseTimerElapsed(), null, duration, TimeSpan.FromSeconds(1));
     }
 
     private void CancelPauseTimer()

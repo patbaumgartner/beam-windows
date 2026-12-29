@@ -148,6 +148,42 @@ public class PhaseCSettingsWindowTests
     }
 
     [Fact]
+    public async Task PauseFor_TimerFiresBeforeDeadline_RetriesUntilElapsed()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var earlyCallback = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resumed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int clockReads = 0;
+        int elapsed = 0;
+        using var h = new PresentationHarness(Topologies.Extended(), ScaleAt200, wireStatus: false, clock: () =>
+        {
+            DateTimeOffset current = Volatile.Read(ref elapsed) == 0 ? now : now.AddMinutes(1);
+            if (Interlocked.Increment(ref clockReads) == 2)
+            {
+                earlyCallback.TrySetResult();
+            }
+
+            return current;
+        });
+        h.Session.StateChanged += e =>
+        {
+            if (e is { From: SessionState.Paused, To: SessionState.Idle })
+            {
+                resumed.TrySetResult();
+            }
+        };
+
+        h.Manager.PauseFor(TimeSpan.FromMilliseconds(80));
+        await earlyCallback.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(SessionState.Paused, h.Session.State);
+        Volatile.Write(ref elapsed, 1);
+
+        await resumed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await h.Manager.PendingTask;
+        Assert.Equal(SessionState.Idle, h.Session.State);
+    }
+
+    [Fact]
     public async Task PauseFor_Indefinite_StaysPaused()
     {
         using var h = new PresentationHarness(Topologies.MirroredWithMismatch(), ScaleAt200);
