@@ -3,7 +3,7 @@
 #   .\installer\build.ps1            # publish + compile installer to .\artifacts
 #   .\installer\build.ps1 -Version 0.3.2 -OutputDir C:\temp\out
 #
-# Requires: .NET 10 SDK (see global.json) and Inno Setup 6.3+.
+# Requires: .NET 11 SDK (see global.json) and Inno Setup 6.3+.
 
 [CmdletBinding()]
 param(
@@ -20,7 +20,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = $props.Project.PropertyGroup.Version
 }
 
-# .NET 10 SDK may be installed per-user (no admin on this machine).
+# .NET 11 SDK may be installed per-user (no admin on this machine).
 $dotnet = "dotnet"
 if ($env:LOCALAPPDATA -and (Test-Path "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe")) {
     $dotnet = "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe"

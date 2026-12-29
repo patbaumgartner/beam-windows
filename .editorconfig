@@ -1,4 +1,4 @@
-# Top-level EditorConfig — the project's coding conventions.
+# Top-level EditorConfig - the project's coding conventions.
 root = true
 
 [*]

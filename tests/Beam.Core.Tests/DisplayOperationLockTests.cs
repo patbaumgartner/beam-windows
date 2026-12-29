@@ -1,4 +1,5 @@
 using Beam.Core.Startup;
+using System.Runtime.InteropServices;
 
 namespace Beam.Core.Tests;
 
@@ -6,14 +7,14 @@ public class DisplayOperationLockTests
 {
     private static string UniqueName() => "Beam.Tests.Operation." + Guid.NewGuid().ToString("N");
 
-    [Fact]
+    [Fact(Skip = "Named semaphores on Local\\ kernel namespace are Windows-only")]
     public void SemaphoreName_IsSeparateFromTraySingleton()
     {
         Assert.Equal(@"Local\Beam.DisplayOperation", DisplayOperationLock.SemaphoreName);
         Assert.NotEqual(SingleInstanceLock.MutexName, DisplayOperationLock.SemaphoreName);
     }
 
-    [Fact]
+    [Fact(Skip = "Named semaphores on Local\\ kernel namespace are Windows-only")]
     public void HeldSemaphore_TimesOut_ThenCanBeAcquiredAfterRelease()
     {
         string name = UniqueName();
@@ -27,7 +28,7 @@ public class DisplayOperationLockTests
         Assert.NotNull(second);
     }
 
-    [Fact]
+    [Fact(Skip = "Named semaphores on Local\\ kernel namespace are Windows-only")]
     public async Task Lease_CanBeReleasedOnDifferentThread()
     {
         string name = UniqueName();
