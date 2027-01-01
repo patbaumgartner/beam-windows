@@ -35,6 +35,8 @@ come and go.
 - The wording of the `beam apply --dry-run` plan no longer promises 16:9.
 
 ### Fixed
+- **Settings and Diagnostics open in the downloaded version.** The installer and the portable zip
+  carried the wrong copy of a Windows library, which broke both windows in 0.3.2.
 - **Do Not Disturb really silences notifications.** Beam wrote a registry value that a running
   Windows session ignores, and usually skipped even that. It now switches the real setting.
 - **A projector connected at the wrong moment is no longer missed.** Display changes within three

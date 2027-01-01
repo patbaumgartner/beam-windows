@@ -11,6 +11,13 @@
     <Description>Scriptable command-line front end for Beam (status, apply, restore, DPI, Night Light).</Description>
   </PropertyGroup>
 
+  <!-- The CLI ships in the same folder as the tray app. Without the desktop framework its
+       self-contained publish carries stub DLLs (WindowsBase.dll and others) that overwrite the
+       real ones, and the tray app then crashes at startup. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" PrivateAssets="all" />
+  </ItemGroup>
+
   <!-- The CLI is a composition root: it may reference the application layer and the
        Windows adapters, but never Beam.Tray (the WinForms app). -->
   <ItemGroup>

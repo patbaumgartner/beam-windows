@@ -93,7 +93,9 @@ there is no signing step, no secrets, nothing to configure. The workflow:
 1. In a pull request, set the version in `Directory.Build.props` and `installer/Beam.iss`, and move
    the `[Unreleased]` changelog entries under the new version.
 2. Merge it once CI is green.
-3. Tag the merged commit:
+3. Package it with `installer\build.ps1` and `eng\package-snapshot.ps1`, start **that** `Beam.exe`
+   from the extracted zip, and open Settings. A build from `bin` does not prove the package works.
+4. Tag the merged commit:
 
 ```powershell
 git switch main; git pull

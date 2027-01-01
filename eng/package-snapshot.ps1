@@ -44,6 +44,14 @@ foreach ($item in $expected) {
     }
 }
 
+# Both apps end up in one folder, here and in the installer, so a file they share must be the
+# same file. Otherwise one app silently replaces a DLL the other one needs.
+$conflicts = Get-ChildItem $cliPublish -Recurse -File | Where-Object {
+    $trayFile = Join-Path $trayPublish $_.FullName.Substring($cliPublish.Length + 1)
+    (Test-Path $trayFile) -and (Get-FileHash $trayFile).Hash -ne (Get-FileHash $_.FullName).Hash
+}
+if ($conflicts) { throw "Tray and CLI publish different versions of: $($conflicts.Name -join ', ')" }
+
 # Merge fresh outputs into a clean staging dir (Beam.exe tray + Beam.Cli.exe CLI + shared DLLs).
 $stage = Join-Path $OutputDir ".beam-stage-$Version"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
