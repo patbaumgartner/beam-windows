@@ -137,6 +137,15 @@ public sealed class PresentationManager : IDisposable
     private Timer? _pauseTimer;
     private DateTimeOffset _pauseUntilUtc = DateTimeOffset.MinValue;
 
+    // Settled re-check for display changes that arrived while Beam was mutating displays.
+    private readonly object _reevaluateLock = new();
+    private Timer? _reevaluateTimer;
+
+    // Displays whose presentation the user undid (or whose automatic fix failed). A settled
+    // re-check must not present on them again until they have been disconnected.
+    private readonly object _dismissedLock = new();
+    private readonly HashSet<string> _dismissedTargets = new(StringComparer.Ordinal);
+
     /// <summary>Raised when safe mode is entered or cleared (UC-12 AC5: must be visible).</summary>
     public event Action<bool>? SafeModeChanged;
 
@@ -524,7 +533,7 @@ public sealed class PresentationManager : IDisposable
     /// Applies the fix when the trigger is already true (the app launched while a
     /// projector was already mirrored with bars). Safe to call repeatedly.
     /// </summary>
-    public Task CheckCurrentStateAsync() => Track(RunExclusiveAsync(CheckCurrentStateCoreAsync));
+    public Task CheckCurrentStateAsync() => Track(RunExclusiveAsync(() => CheckCurrentStateCoreAsync()));
 
     /// <summary>
     /// Recovers from a previous crash: if the journal says a fix was left applied, restore
@@ -666,6 +675,29 @@ public sealed class PresentationManager : IDisposable
     /// <summary>C1: sets the per-device auto-apply flag (false = this display never triggers the fix).</summary>
     public void SetDeviceAutoApply(string identity, bool autoApply)
     {
+        UpdateDevice(identity, device => device with { AutoApply = autoApply });
+        Log.Info("Device auto-apply changed", "Settings",
+            ("identity", identity), ("autoApply", autoApply.ToString()));
+    }
+
+    /// <summary>
+    /// Sets whether connecting this display starts a presentation in any topology, not only
+    /// when it is mirrored with black bars. Takes effect on the next connect.
+    /// </summary>
+    public void SetDevicePresentOnConnect(string identity, bool presentOnConnect)
+    {
+        if (presentOnConnect)
+        {
+            DismissCurrentTargets(); // already connected: ticking a box must not blank the screen
+        }
+
+        UpdateDevice(identity, device => device with { PresentOnConnect = presentOnConnect });
+        Log.Info("Device present-on-connect changed", "Settings",
+            ("identity", identity), ("presentOnConnect", presentOnConnect.ToString()));
+    }
+
+    private void UpdateDevice(string identity, Func<DeviceProfile, DeviceProfile> update)
+    {
         ArgumentException.ThrowIfNullOrEmpty(identity);
         List<DeviceProfile> updated;
         lock (_devicesLock)
@@ -674,11 +706,11 @@ public sealed class PresentationManager : IDisposable
             int i = devices.FindIndex(d => string.Equals(d.Identity, identity, StringComparison.Ordinal));
             if (i < 0)
             {
-                devices.Add(new DeviceProfile(identity, identity, autoApply, _clock().ToString("o")));
+                devices.Add(update(new DeviceProfile(identity, identity, AutoApply: true, _clock().ToString("o"))));
             }
             else
             {
-                devices[i] = devices[i] with { AutoApply = autoApply };
+                devices[i] = update(devices[i]);
             }
 
             _knownDevices = devices;
@@ -687,8 +719,6 @@ public sealed class PresentationManager : IDisposable
 
         KnownDevicesChanged?.Invoke(updated);
         PersistSettings();
-        Log.Info("Device auto-apply changed", "Settings",
-            ("identity", identity), ("autoApply", autoApply.ToString()));
     }
 
     /// <summary>C1: removes a device from the known list and clears any ignore for it.</summary>
@@ -885,15 +915,16 @@ public sealed class PresentationManager : IDisposable
         // path and is deliberately never suppressed by this window.
         if (_clock() - _lastOwnMutationUtc < _selfChangeWindow)
         {
-            Log.Info("Display change within self-change window — suppressed.", "Monitor",
+            // Suppressed, not lost: a projector replugged right after a restore raises its
+            // only event inside this window, so look once more when the window closes.
+            Log.Info("Display change within self-change window — re-checking when it settles.", "Monitor",
                 ("windowMs", _selfChangeWindow.TotalMilliseconds.ToString()));
+            ScheduleReevaluation();
             return;
         }
 
         DisplayTopology topology = QueryTopology();
-        // C1: devices with auto-apply off act like ignored displays for the trigger.
-        IReadOnlyCollection<string> effectiveIgnored = EffectiveIgnoredIdentities();
-        bool triggerMet = TriggerCondition.IsMet(topology, effectiveIgnored);
+        bool triggerMet = ShouldAutoApply(topology);
 
         Log.Info("Trigger evaluation", "Monitor",
             ("triggerMet", triggerMet.ToString()),
@@ -918,6 +949,84 @@ public sealed class PresentationManager : IDisposable
             Log.Info("Trigger met and session idle — starting fix sequence.", "Monitor",
                 ("evaluationMs", sw.ElapsedMilliseconds.ToString()));
             await RunExclusiveAsync(() => FixSequenceAsync()).ConfigureAwait(false);
+        }
+        else if (triggerMet && state is SessionState.Restoring)
+        {
+            ScheduleReevaluation(); // the restore in flight decides first
+        }
+    }
+
+    /// <summary>
+    /// True when the topology should be presented on without being asked: the mirrored
+    /// black-bar trigger, or a connected display the user marked "present on connect".
+    /// </summary>
+    /// <param name="topology">A freshly queried topology.</param>
+    /// <param name="settledRecheck">
+    /// True for the delayed re-check after Beam's own change, which must respect an Undo.
+    /// </param>
+    private bool ShouldAutoApply(DisplayTopology topology, bool settledRecheck = false)
+    {
+        // C1: devices with auto-apply off act like ignored displays for the trigger.
+        IReadOnlyCollection<string> ignored = EffectiveIgnoredIdentities();
+        List<string> undismissed;
+        lock (_dismissedLock)
+        {
+            // Disconnecting a display re-arms it.
+            _dismissedTargets.IntersectWith(topology.ExternalPaths.Select(p => p.Target.Identity));
+            undismissed = topology.ExternalPathsIgnoring(ignored)
+                .Select(p => p.Target.Identity)
+                .Where(identity => !_dismissedTargets.Contains(identity))
+                .ToList();
+        }
+
+        if (TriggerCondition.IsMet(topology, ignored))
+        {
+            return !settledRecheck || undismissed.Count > 0;
+        }
+
+        IReadOnlyList<DeviceProfile> devices = _knownDevices;
+        return undismissed.Any(identity => devices.Any(d => d.PresentOnConnect && d.Identity == identity));
+    }
+
+    private void DismissCurrentTargets()
+    {
+        lock (_dismissedLock)
+        {
+            _dismissedTargets.UnionWith(_currentExternalPaths.Select(p => p.Target.Identity));
+        }
+    }
+
+    /// <summary>Re-checks the trigger once the self-change window has closed. Coalesces bursts.</summary>
+    private void ScheduleReevaluation()
+    {
+        TimeSpan due = _lastOwnMutationUtc + _selfChangeWindow - _clock();
+        due = TimeSpan.FromTicks(Math.Clamp(due.Ticks, TimeSpan.TicksPerMillisecond, Math.Max(TimeSpan.TicksPerMillisecond, _selfChangeWindow.Ticks)));
+        lock (_reevaluateLock)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _reevaluateTimer ??= new Timer(_ => OnReevaluateTimerElapsed());
+            _reevaluateTimer.Change(due, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    private void CancelReevaluation()
+    {
+        lock (_reevaluateLock)
+        {
+            _reevaluateTimer?.Dispose();
+            _reevaluateTimer = null;
+        }
+    }
+
+    private void OnReevaluateTimerElapsed()
+    {
+        if (!_disposed)
+        {
+            _ = Track(RunExclusiveAsync(() => CheckCurrentStateCoreAsync(settledRecheck: true)));
         }
     }
 
@@ -960,6 +1069,7 @@ public sealed class PresentationManager : IDisposable
 
         Log.Info("RestoreNow: running restore on user request.", "Manual",
             ("state", _session.State.ToString()));
+        DismissCurrentTargets();
         return RestoreSequenceAsync();
     }
 
@@ -1018,33 +1128,32 @@ public sealed class PresentationManager : IDisposable
         return enabled ? CheckCurrentStateCoreAsync() : Task.CompletedTask;
     }
 
-    private Task CheckCurrentStateCoreAsync()
+    private Task CheckCurrentStateCoreAsync(bool settledRecheck = false)
     {
         if (_session.State != SessionState.Idle)
         {
             return Task.CompletedTask;
         }
 
+        string category = settledRecheck ? "Monitor" : "Startup";
         if (!IsEnabled)
         {
-            Log.Info("Startup state check: Beam is disabled — not auto-applying.", "Startup");
+            Log.Info("State check: Beam is disabled — not auto-applying.", category);
             return Task.CompletedTask;
         }
 
         // UC-12 rule 11: safe mode blocks automatic applies, including the startup check.
         if (IsSafeMode)
         {
-            Log.Warn("Startup state check: safe mode active — not auto-applying. Use ApplyNow to retry.", "Startup",
+            Log.Warn("State check: safe mode active — not auto-applying. Use ApplyNow to retry.", category,
                 ("consecutiveFailures", _consecutiveFailures.ToString()));
             return Task.CompletedTask;
         }
 
         DisplayTopology topology = QueryTopology();
-        // C1: devices with auto-apply off act like ignored displays for the trigger.
-        IReadOnlyCollection<string> effectiveIgnored = EffectiveIgnoredIdentities();
-        bool triggerMet = TriggerCondition.IsMet(topology, effectiveIgnored);
+        bool triggerMet = ShouldAutoApply(topology, settledRecheck);
 
-        Log.Info("Startup state check", "Startup",
+        Log.Info(settledRecheck ? "Settled state check" : "Startup state check", category,
             ("triggerMet", triggerMet.ToString()),
             ("mirrored", topology.IsMirrored.ToString()),
             ("hasMismatch", topology.HasMirrorAspectMismatch.ToString()),
@@ -1243,6 +1352,7 @@ public sealed class PresentationManager : IDisposable
                             ("step", "displayMode"),
                             ("error", modeError));
                         NoteFailure(modeError);
+                        DismissCurrentTargets();
                         _session.RequestRestore();
                         await RestoreSequenceAsync().ConfigureAwait(false);
                         return;
@@ -1297,6 +1407,7 @@ public sealed class PresentationManager : IDisposable
             overall.Stop();
             Log.Exception(ex, "Fix", ("step", "unknown"));
             NoteFailure(ex.Message);
+            DismissCurrentTargets();
             _session.RequestRestore();
             await RestoreSequenceAsync().ConfigureAwait(false);
         }
@@ -2018,6 +2129,7 @@ public sealed class PresentationManager : IDisposable
         _changes.Changed -= OnDisplayChanged;
         _changes.Stop();
         CancelPauseTimer();
+        CancelReevaluation();
         await DrainForShutdownAsync().ConfigureAwait(false);
 
         if (_session.PausedFromActive)
@@ -2067,8 +2179,8 @@ public sealed class PresentationManager : IDisposable
 
         _disposed = true;
         _changes.Changed -= OnDisplayChanged;
-        _pauseTimer?.Dispose(); // C1/C2: stop a pending timed-pause resume
-        _pauseTimer = null;
+        CancelPauseTimer();
+        CancelReevaluation();
 
         // B3: always drop the keep-awake hold when the manager goes away.
         try
