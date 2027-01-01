@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Clipboard = System.Windows.Clipboard;
 // Alias: with UseWPF + UseWindowsForms, SaveFileDialog is ambiguous
@@ -17,10 +19,12 @@ public partial class DiagnosticsWindow : Window
 {
     private readonly DiagnosticsViewModel _vm;
     private readonly DispatcherTimer _refresh;
+    private IReadOnlyList<string> _lines = [];
 
     public DiagnosticsWindow(DiagnosticsViewModel vm)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));
+        WindowTheme.Apply(this); // before the XAML loads, which looks up theme styles
         InitializeComponent();
         DataContext = vm;
         Refresh();
@@ -38,9 +42,42 @@ public partial class DiagnosticsWindow : Window
 
     private void Refresh()
     {
-        EventList.ItemsSource = _vm.EventLines();
-        EventList.ScrollIntoView(EventList.Items.Count > 0 ? EventList.Items[^1] : null);
         HeaderLine.Text = HeaderText;
+        IReadOnlyList<string> lines = _vm.EventLines();
+        if (lines.SequenceEqual(_lines))
+        {
+            return; // leave the scroll position and selection alone
+        }
+
+        // Follow new events only while the newest one is in view, so reading back is possible.
+        ScrollViewer? scroller = FindScroller(EventList);
+        bool follow = scroller is null || scroller.VerticalOffset >= scroller.ScrollableHeight - 1;
+        double offset = scroller?.VerticalOffset ?? 0;
+
+        _lines = lines;
+        EventList.ItemsSource = lines;
+        if (follow)
+        {
+            EventList.ScrollIntoView(lines[^1]);
+        }
+        else
+        {
+            scroller!.ScrollToVerticalOffset(offset);
+        }
+    }
+
+    private static ScrollViewer? FindScroller(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+            if ((child as ScrollViewer ?? FindScroller(child)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     private void OnCopySummary(object sender, RoutedEventArgs e)

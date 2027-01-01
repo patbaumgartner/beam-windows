@@ -17,9 +17,21 @@ public partial class SettingsWindow : Window
     public SettingsWindow(SettingsViewModel vm)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));
+        WindowTheme.Apply(this); // before the XAML loads, which looks up theme styles
         InitializeComponent();
         DataContext = vm;
         Closed += (_, _) => vm.Dispose();
+    }
+
+    /// <summary>Text boxes save when they lose focus, which closing with Esc or Alt+F4 never does.</summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.TextBox box)
+        {
+            box.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+        }
+
+        base.OnClosing(e);
     }
 
     private void OnDeviceAutoApply(object sender, RoutedEventArgs e)
