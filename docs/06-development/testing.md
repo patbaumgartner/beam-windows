@@ -149,12 +149,12 @@ covered if any project exercised it. Current numbers (Release, 2026-11-27):
 
 | Assembly | Lines | Gate |
 |---|---|---|
-| `Beam.Core` | 769 / 845 = 91.0% | ≥ 85% |
-| `Beam.App` | 3234 / 3377 = 95.8% | ≥ 80% |
-| `Beam.Cli` | 747 / 772 = 96.8% | ≥ 75% |
-| `Beam.Windows` | 300 / 1261 = 23.8% | reported only |
-| `Beam.Tray` | 270 / 1307 = 20.7% | reported only |
-| Overall | 5320 / 7562 = 70.4% | — |
+| `Beam.Core` | 704 / 780 = 90.3% | ≥ 85% |
+| `Beam.App` | 1553 / 1692 = 91.8% | ≥ 80% |
+| `Beam.Cli` | 464 / 491 = 94.5% | ≥ 75% |
+| `Beam.Windows` | 261 / 1053 = 24.8% | reported only |
+| `Beam.Tray` | 547 / 1333 = 41.0% | reported only |
+| Overall | 3529 / 5349 = 66.0% | — |
 
 Coverage is a regression alarm, not a target. The sequencing and failure-path tests in
 `Beam.App.Tests` matter more than the percentage.
