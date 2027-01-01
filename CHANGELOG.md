@@ -4,9 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Current version is **0.3.2** (per `Directory.Build.props` default).
+Current version is **0.4.0** (per `Directory.Build.props` default).
 
 ## [Unreleased]
+
+## [0.4.0] — 2027-01-01
+
+Beam gets a modern look, tells you about new versions, and is far more dependable when displays
+come and go.
 
 ### Added
 - **Present on connect.** Opt in per display under *Settings → Devices*: Beam starts presenting
@@ -50,6 +55,10 @@ Current version is **0.3.2** (per `Directory.Build.props` default).
 - Ticks in the tray menu are visible; they were never drawn before.
 - The tray menu says so when Beam is turned off in Settings, instead of "Monitoring".
 - Detection latency in the monitor measures detection, and its history no longer grows forever.
+
+### Not yet tried on real hardware
+Covered by automated tests, but not yet seen on a real display: Undo back to Duplicate, Present on
+connect, unplugging while presenting, 16:10 and 4:3 projectors, and audio switching over HDMI.
 
 ## [0.3.2] — 2026-11-27
 
@@ -260,7 +269,7 @@ Tray 161) — was 826 at the issue-#1 fix.
 - Version bumped to **0.1.1** so the fixed installer is distinguishable from the 0.1.0
   build that shipped the sticky-cursor bug. `Beam.exe` now reports `appVersion=0.1.1.0`.
 
-## [Unreleased]
+## Between 0.1.0 and 0.1.1
 
 ### Fixed
 - **The tray icon now actually shows the new cyan high-beam mark.** The embedded

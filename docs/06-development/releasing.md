@@ -1,22 +1,24 @@
 # Releasing
 
 Beam versions itself from the `Version` property in
-[`Directory.Build.props`](../../Directory.Build.props) (currently `0.3.2`). The version is
+[`Directory.Build.props`](../../Directory.Build.props) (currently `0.4.0`). The version is
 stamped into the assemblies at build time and into the installer at packaging time.
 
 ## Version scheme
 
+- `0.4.0` — Modern UI with dark mode, update notice, present on connect, projector-shape matching,
+  and reliability fixes (2027-01-01).
 - `0.3.2` — Production-safety patch: explicit CLI/tray ownership, verified 16:9 Mirror apply,
   reliable disconnect/crash recovery, current Night Light layout, and restored user settings
   (2026-11-27).
 - `0.3.1` — Maintenance rebuild of the 0.3.0 line: refreshed published artifacts and a
   stabilized CI test, with no product changes (2026-11-25).
 - `0.3.0` — Mirror/Extend projector-screen selection, simulated presentation,
-  self-contained distributions, and reliability hardening (2026-11-23). A `0.4.0` bump means
-  user-visible features; a `0.3.x` bump means bug fixes on this line.
+  self-contained distributions, and reliability hardening (2026-11-23).
 - `0.2.0` — **Presenter Edition** (2026-11-14): settings + diagnostics windows,
   presentation extras, unsigned releases.
 - `0.1.1` — the patch line shipping the Nov-1 fixes (sticky cursor, decoupling).
+- A minor bump (`0.x.0`) means user-visible features; a patch bump (`0.4.x`) means bug fixes only.
 - The **snapshot** label is always built from the latest `main` and is *not* a version — it
   is a rolling preview so the newest fixes are one click away.
 
@@ -36,8 +38,8 @@ dotnet format Beam.sln --verify-no-changes
 pwsh eng/check-links.ps1
 
 # Build the installer:
-.\installer\build.ps1                    # -> artifacts\BeamSetup-0.3.2.exe
-.\installer\build.ps1 -Version 0.3.2     # version override
+.\installer\build.ps1                    # -> artifacts\BeamSetup-0.4.0.exe
+.\installer\build.ps1 -Version 0.4.0     # version override
 ```
 
 `installer\build.ps1` reads the default version from `Directory.Build.props`, publishes both
@@ -79,19 +81,27 @@ The fastest ship loop when you only changed code (no installer/registry logic):
 Beam is **not code-signed, by permanent decision** ([ADR-0016](../04-adr/ADR-0016-distribution.md)) —
 there is no signing step, no secrets, nothing to configure. The workflow:
 
-1. Resolve the version from the tag (`v0.3.2` → `0.3.2`).
+1. Resolve the version from the tag (`v0.4.0` → `0.4.0`).
 2. Publish tray + CLI with that version.
 3. Build the installer with Inno Setup (downloaded in the runner).
 4. Package `beam-<version>-portable.zip` + `SHA256SUMS.txt` (`eng/package-snapshot.ps1`).
 5. Create/update the GitHub Release on the tag with installer + portable zip +
    checksums attached, generating release notes.
 
-So releasing is just:
+`main` is protected, so everything reaches it through a pull request with green checks. To release:
+
+1. In a pull request, set the version in `Directory.Build.props` and `installer/Beam.iss`, and move
+   the `[Unreleased]` changelog entries under the new version.
+2. Merge it once CI is green.
+3. Tag the merged commit:
 
 ```powershell
-git tag v0.3.2 # after the gates above pass locally and CI is green
-git push origin v0.3.2
+git switch main; git pull
+git tag v0.4.0
+git push origin v0.4.0
 ```
+
+Installed copies show "Update available" within a day, so only tag what users should get.
 
 SmartScreen will show an "unknown publisher" warning on the unsigned download —
 documented in README.md and SECURITY.md; users verify against `SHA256SUMS.txt`.
@@ -109,4 +119,4 @@ Every release touches two things that tend to rot:
 - **Coverage numbers** in [`testing.md`](testing.md) and
   [`test-strategy.md`](../05-delivery/test-strategy.md) — update them from
   `pwsh eng/coverage.ps1 -NoTest` if they moved.
-- **Test counts** in the `README.md` badge text — update from `dotnet test`.
+- **Screenshots** in `docs/media` (light and dark) — retake them when the menu or Settings change.
