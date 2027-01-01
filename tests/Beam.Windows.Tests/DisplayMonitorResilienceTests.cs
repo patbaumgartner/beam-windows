@@ -164,6 +164,25 @@ public class DisplayMonitorResilienceTests
     }
 
     [Fact]
+    public async Task Latency_MeasuresDetection_NotTheTimeBetweenChanges()
+    {
+        ConnectionSnapshot current = Snapshot("A");
+        using var monitor = new DisplayMonitor(() => current, TimeSpan.FromMilliseconds(10));
+        var changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        monitor.Changed += (_, _) => changed.TrySetResult();
+
+        monitor.Start();
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        await Task.Delay(1500); // a long quiet period before the change
+        current = Snapshot("B");
+        await changed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        double sinceStart = System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+
+        Assert.True(monitor.Latency.MaxMs < sinceStart / 2,
+            $"latency {monitor.Latency.MaxMs} ms must not include the quiet period ({sinceStart} ms)");
+    }
+
+    [Fact]
     public void Constructor_InvalidPollInterval_FallsBackTo250ms()
     {
         // Zero/negative interval must not throw or spin — falls back to 250 ms.
