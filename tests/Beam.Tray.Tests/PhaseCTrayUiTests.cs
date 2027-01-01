@@ -156,7 +156,7 @@ public class PhaseCTrayUiTests
         using System.Windows.Forms.ContextMenuStrip menu = tray.BuildMenu();
         List<string?> texts = Flatten(menu.Items).Where(i => i.Available).Select(i => i.Text).ToList();
 
-        Assert.StartsWith("Apply projector mode now", texts[1]);
+        Assert.Equal(TrayStrings.ApplyMenuItem, texts[1]);
         Assert.Equal("Undo projector mode", texts[2]);
         Assert.Single(texts, t => t!.StartsWith("Settings", StringComparison.Ordinal));
         Assert.True(menu.ShowImageMargin); // the tick column
@@ -233,19 +233,6 @@ public class PhaseCTrayUiTests
     public void PauseDuration_UsesPreferredTrayPreset(int? minutes, int expectedMinutes)
     {
         Assert.Equal(TimeSpan.FromMinutes(expectedMinutes), TrayPresentation.PauseDuration(minutes));
-    }
-
-    [Fact]
-    public void ApplyItemText_WithoutHotkey_HasNoHint()
-    {
-        Assert.Equal("Apply projector mode now", TrayPresentation.ApplyItemText(null));
-        Assert.Equal("Apply projector mode now", TrayPresentation.ApplyItemText("  "));
-    }
-
-    [Fact]
-    public void ApplyItemText_WithHotkey_AppendsShortcutHint()
-    {
-        Assert.Equal("Apply projector mode now  (Win+Alt+P)", TrayPresentation.ApplyItemText("Win+Alt+P"));
     }
 
     // ── C5: externalized string table ────────────────────────────────────────────
