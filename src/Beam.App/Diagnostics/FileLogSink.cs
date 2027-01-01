@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -12,7 +13,7 @@ namespace Beam.App.Diagnostics;
 /// <c>%LOCALAPPDATA%\Beam\beam.log</c>, plus a machine-readable JSONL file at
 /// <c>%LOCALAPPDATA%\Beam\beam-detailed.jsonl</c> that users can attach to bug reports.
 ///
-/// Format: <c>[HH:mm:ss.fff] [tid=42] [INFO] [Category] message key1=value1 key2=value2</c>
+/// Format: <c>[yyyy-MM-dd HH:mm:ss.fff] [tid=42] [INFO] [Category] message key1=value1 key2=value2</c>
 /// </summary>
 /// <remarks>
 /// This is the production <see cref="ILogSink"/>. The domain never references it: the
@@ -70,7 +71,7 @@ public sealed class FileLogSink : ILogSink
     {
         lock (WriteLock)
         {
-            string stamp = DateTime.Now.ToString("HH:mm:ss.fff");
+            string stamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture);
             int tid = Environment.CurrentManagedThreadId;
             string cat = category ?? "App";
 
