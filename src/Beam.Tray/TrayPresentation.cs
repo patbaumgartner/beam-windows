@@ -203,15 +203,6 @@ internal static class TrayPresentation
     public static TimeSpan PauseDuration(int? minutes) =>
         minutes is > 0 ? TimeSpan.FromMinutes(minutes.Value) : TimeSpan.Zero;
 
-    /// <summary>
-    /// C2: the "Apply projector mode now" label with the global-hotkey shortcut hint
-    /// appended, e.g. <c>Apply projector mode now (Win+Alt+P)</c>.
-    /// </summary>
-    public static string ApplyItemText(string? hotkeyDisplay) =>
-        string.IsNullOrWhiteSpace(hotkeyDisplay)
-            ? "Apply projector mode now"
-            : $"Apply projector mode now  ({hotkeyDisplay})";
-
     /// <summary>Truncates to <see cref="MaxTooltipChars"/> with a trailing ellipsis.</summary>
     private static string Fit(string text) =>
         text.Length <= MaxTooltipChars ? text : text[..(MaxTooltipChars - 1)] + "…";

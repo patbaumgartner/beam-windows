@@ -210,13 +210,12 @@ public sealed class TrayService : IDisposable
     internal ContextMenuStrip BuildMenu()
     {
         var menu = new ContextMenuStrip();
-        TrayMenuRenderer.Attach(menu);
         menu.Opening += (_, _) =>
         {
             NormaliseCursor(menu);
-            TrayMenuRenderer.ScaleTickColumn(menu); // the DPI may have changed since last time
             RefreshMenuState();
         };
+        TrayMenuRenderer.Attach(menu);
         menu.Opened += (_, _) =>
         {
             NormaliseCursor(menu);
@@ -242,8 +241,9 @@ public sealed class TrayService : IDisposable
         // Manual actions. Enabled state is derived from the session state so a click is
         // never a no-op (see TrayPresentation.CanApplyNow / CanUndo). C2: the label
         // carries the global-hotkey shortcut hint when one is configured.
-        _applyItem = new ToolStripMenuItem(TrayPresentation.ApplyItemText(HotkeyDisplay()))
+        _applyItem = new ToolStripMenuItem(TrayStrings.ApplyMenuItem)
         {
+            ShortcutKeyDisplayString = HotkeyDisplay(),
             Enabled = TrayPresentation.CanApplyNow(_session.State),
         };
         _applyItem.Click += (_, _) =>
@@ -354,6 +354,7 @@ public sealed class TrayService : IDisposable
             // Rebuilt from the engine's cached external paths — never a live display
             // query on the UI thread (A6).
             _ignoreMenu = new ToolStripMenuItem("Ignore this display");
+            TrayMenuRenderer.Attach((ToolStripDropDownMenu)_ignoreMenu.DropDown);
             menu.Items.Add(_ignoreMenu);
             RebuildIgnoreItems();
         }
@@ -789,7 +790,7 @@ public sealed class TrayService : IDisposable
         if (_applyItem is not null)
         {
             _applyItem.Enabled = TrayPresentation.CanApplyNow(_session.State);
-            _applyItem.Text = TrayPresentation.ApplyItemText(HotkeyDisplay()); // C2: shortcut hint
+            _applyItem.ShortcutKeyDisplayString = HotkeyDisplay();
         }
         if (_undoItem is not null)
         {

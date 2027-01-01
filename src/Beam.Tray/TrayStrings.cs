@@ -13,10 +13,8 @@ internal static class TrayStrings
     public const string SettingsMenuItem = "Settings…";
     public const string DiagnosticsMenuItem = "Diagnostics…";
     public static string UpdateMenuItem(Version version) => $"Update available: Beam {version}";
+    public const string ApplyMenuItem = "Apply projector mode now";
     public const string PauseForPrefix = "Pause for ";
-
-    /// <summary>C2: shortcut hint shown on the "Apply projector mode now" item.</summary>
-    public static string ApplyShortcutHint(string hotkeyDisplay) => $"({hotkeyDisplay})";
 
     // C3: first-run toast (shown once per install).
     public const string FirstRunToastTitle = "Beam";
@@ -51,7 +49,7 @@ internal static class TrayStrings
     /// <summary>Non-empty check used by the string table test (C5).</summary>
     public static IEnumerable<string> All() => new[]
     {
-        SettingsMenuItem, DiagnosticsMenuItem, PauseForPrefix,
+        ApplyMenuItem, SettingsMenuItem, DiagnosticsMenuItem, PauseForPrefix,
         FirstRunToastTitle, FirstRunToastText,
         SettingsWindowTitle, GeneralHeader, ProjectorModeHeader, ExtrasHeader,
         DevicesHeader, AdvancedHeader, DpiAutoText, DpiPercentSuffix,
