@@ -417,8 +417,8 @@ public sealed class CliApp
                     success = true,
                     plan = new
                     {
-                        action = "duplicate + 16:9 shared source",
-                        target = "best supported 16:9",
+                        action = "duplicate + shared source in the projector's shape",
+                        target = "best supported mode (16:9 for most projectors)",
                         nightLight = "off",
                         dpi = "auto (best readable size)",
                         before = TopologySummary(before),
@@ -428,7 +428,7 @@ public sealed class CliApp
             else
             {
                 _out.WriteLine("Dry run — would apply:");
-                _out.WriteLine("  mode:       duplicate + shared source 16:9 (best supported)");
+                _out.WriteLine("  mode:       duplicate + best shared mode in the projector's shape (usually 16:9)");
                 _out.WriteLine("  NightLight: off");
                 _out.WriteLine("  dpi:        auto (best readable size)");
             }

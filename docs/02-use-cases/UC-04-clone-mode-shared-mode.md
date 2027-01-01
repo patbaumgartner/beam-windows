@@ -14,6 +14,9 @@ to a 16:9 mode and to a scale that keeps the desktop readable, then restore both
 > projectors that cannot mirror the laptop's aspect (e.g. video-wall processors), where a
 > mirrored apply can never clear the mismatch trigger and would unwind.
 
+> **Current behavior (2027-01-01):** "16:9" below stands for the projector's native shape.
+> A 16:10 or 4:3 projector gets a mode in its own shape; 16:9 is the fallback (ADR-0018).
+
 ## Why the laptop must change
 In clone mode there is exactly one source mode. The projector cannot show 3840x2400;
 Windows picks a shared mode. If the laptop stays at 16:10, the projector pillarboxes.
