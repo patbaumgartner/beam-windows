@@ -45,6 +45,16 @@ notes of the `v*` tag.
 
 ## Run log
 
+### 2027-01-01 — partial run for 0.4.0, DELL U2718Q stand-in rig
+
+- **PASS:** detection on connect; manual Apply (about 4–5 s, native 3840×2160, 200% DPI, Night Light
+  off); Undo from Extend (3.2 s, verified); unplug and replug while idle.
+- **Found and fixed:** Undo from Duplicate switched to Extend and reported a failure. The fix is
+  covered by tests but was not rerun on the monitor.
+- **PASS:** tray menu, Settings and Diagnostics at 225% scaling in light and dark.
+- **Not run:** Present on connect, unplug while presenting, automatic black-bar fix (Windows itself
+  chose a matching mode), 16:10 and 4:3 projectors, and audio (no endpoint on this monitor).
+
 ### 2026-11-27 — production regression cycle, DELL U2718Q stand-in rig, Beam 0.3.2 (commit 17fd5b7)
 
 - `eng/production-test.ps1 -Suite Hardware`: **PASS** — manual Mirror Apply/Undo, automatic

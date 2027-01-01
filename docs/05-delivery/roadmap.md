@@ -118,6 +118,16 @@ Shipped with build 0 warnings and **983 tests, 0 failed**; see
   include the runtime and `beam.cmd`; recovery, restore, display detection, concurrency,
   tray/CLI interoperation, and shutdown behavior received extensive fixes and test coverage.
 
+## 0.4.0 — modern UI and dependability (2027-01-01)
+
+- Windows 11 look with dark mode, a simpler tray menu, and a new icon.
+- Update notice ([ADR-0020](../04-adr/ADR-0020-update-check.md)).
+- Present on connect, and modes in the projector's own shape.
+- Fixes for Do Not Disturb, missed connections, undo to Duplicate, and idle CPU use. See
+  [CHANGELOG.md](../../CHANGELOG.md) §0.4.0.
+
+**Next:** the open hardware rows in [hardware-matrix.md](hardware-matrix.md), and a winget package.
+
 ## Milestones
 
 | Milestone | Date (relative) | Definition |
