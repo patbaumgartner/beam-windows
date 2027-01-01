@@ -836,12 +836,6 @@ public sealed class PresentationManager : IDisposable
             return;
         }
 
-        if (!IsEnabled)
-        {
-            Log.Info("Beam is disabled — ignoring change.", "Monitor");
-            return;
-        }
-
         bool presentationDisconnected = IsPresentationDisconnect(previous, current, prevCount, currCount);
 
         if (presentationDisconnected && state is SessionState.Detecting or SessionState.Applying)
@@ -876,6 +870,14 @@ public sealed class PresentationManager : IDisposable
                 await RunExclusiveAsync(RestoreSequenceAsync).ConfigureAwait(false);
                 return;
             }
+        }
+
+        // Checked only after the restore paths above: "disabled" means no automatic applies.
+        // A presentation the user started manually is still owned and must be restored.
+        if (!IsEnabled)
+        {
+            Log.Info("Beam is disabled — ignoring change.", "Monitor");
+            return;
         }
 
         // UC-12 rule 8: a change we caused ourselves (mode/DPI write re-enumerates paths)

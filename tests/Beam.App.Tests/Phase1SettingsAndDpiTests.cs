@@ -155,6 +155,21 @@ public class Phase1SettingsAndDpiTests
     }
 
     [Fact]
+    public async Task Disabled_ManualPresentation_StillRestoresOnDisconnect()
+    {
+        using var h = new PresentationHarness(Topologies.MirroredWithMismatch(), ScaleAt200);
+        await h.Manager.SetEnabledAsync(false);
+        await h.Manager.ApplyNowAsync();
+        Assert.Equal(SessionState.Active, h.Session.State);
+
+        h.Changes.Raise(Topologies.Snapshot(2), Topologies.Snapshot(1));
+        await h.Manager.PendingTask;
+
+        Assert.Equal(SessionState.Idle, h.Session.State);
+        Assert.Equal(1, h.Mode.RestoreCalls);
+    }
+
+    [Fact]
     public async Task ReEnabled_AllowsAutoApplyAgain()
     {
         using var h = new PresentationHarness(Topologies.MirroredWithMismatch(), ScaleAt200);
