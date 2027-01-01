@@ -151,6 +151,13 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         Raise(nameof(Devices));
     }
 
+    /// <summary>Per-device opt-in: start presenting whenever this display is connected.</summary>
+    public void SetDevicePresentOnConnect(string identity, bool presentOnConnect)
+    {
+        _pm.SetDevicePresentOnConnect(identity, presentOnConnect);
+        Raise(nameof(Devices));
+    }
+
     /// <summary>C1: forget a device (removes it from the known list and any ignore).</summary>
     public void ForgetDevice(string identity)
     {
@@ -227,6 +234,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         foreach (DeviceProfile device in _pm.KnownDevices.ToList())
         {
             _pm.SetDeviceAutoApply(device.Identity, autoApply: true);
+            _pm.SetDevicePresentOnConnect(device.Identity, presentOnConnect: false);
         }
 
         Raise(nameof(IsEnabled));

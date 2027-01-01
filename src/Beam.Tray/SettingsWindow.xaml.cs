@@ -30,6 +30,14 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private void OnDevicePresentOnConnect(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.CheckBox box && box.Tag is string identity)
+        {
+            _vm.SetDevicePresentOnConnect(identity, box.IsChecked == true);
+        }
+    }
+
     private void OnForgetDevice(object sender, RoutedEventArgs e)
     {
         if (sender is System.Windows.Controls.Button b && b.Tag is string identity)

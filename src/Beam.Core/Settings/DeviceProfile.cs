@@ -12,8 +12,13 @@ namespace Beam.Core.Settings;
 /// (the user can still apply manually). True/absent = default behavior.
 /// </param>
 /// <param name="FirstSeenUtc">When Beam first saw this display (ISO timestamp).</param>
+/// <param name="PresentOnConnect">
+/// True = connecting this display starts presentation mode even when Windows extends the
+/// desktop onto it. Opt-in, because a desk monitor must never be taken over by surprise.
+/// </param>
 public sealed record DeviceProfile(
     string Identity,
     string FriendlyName,
     bool AutoApply,
-    string FirstSeenUtc);
+    string FirstSeenUtc,
+    bool PresentOnConnect = false);

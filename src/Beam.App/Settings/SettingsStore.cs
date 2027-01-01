@@ -233,7 +233,8 @@ public sealed class SettingsStore : ISettingsStore
                 identity,
                 GetString(device, nameof(DeviceProfile.FriendlyName), identity),
                 GetBool(device, nameof(DeviceProfile.AutoApply), fallback: true),
-                GetString(device, nameof(DeviceProfile.FirstSeenUtc), string.Empty)));
+                GetString(device, nameof(DeviceProfile.FirstSeenUtc), string.Empty),
+                GetBool(device, nameof(DeviceProfile.PresentOnConnect), fallback: false)));
         }
 
         return list;
