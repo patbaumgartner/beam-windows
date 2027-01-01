@@ -25,6 +25,8 @@ Current version is **0.3.2** (per `Directory.Build.props` default).
   Windows session ignores, and usually skipped even that. It now switches the real setting.
 - **A projector connected at the wrong moment is no longer missed.** Display changes within three
   seconds of Beam's own changes were dropped; they are now checked again once things settle.
+- **Undo returns to Duplicate when you started in Duplicate.** It used to switch to Extend and
+  then report a failure when the laptop panel does not offer the duplicated resolution.
 - After an undo, Beam leaves that display alone until it is disconnected.
 - A manual presentation is restored on disconnect even while Beam is disabled.
 - Audio follows to the projector for apps that use the Console role, not only Multimedia.

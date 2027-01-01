@@ -22,6 +22,7 @@ public sealed class DisplayModeController : IDisplayModeController
     private readonly List<DevModeSnapshot> _snapshots = new();
     private readonly Dictionary<string, DevModeSnapshot> _appliedModes = new(StringComparer.OrdinalIgnoreCase);
     private bool _hasModeChanged;
+    private bool _wasMirrored;
 
     /// <inheritdoc />
     public bool HasModeChanged => _hasModeChanged;
@@ -29,7 +30,7 @@ public sealed class DisplayModeController : IDisplayModeController
     /// <inheritdoc />
     public IReadOnlyList<DisplayModeSnapshot> OriginalModes => _snapshots
         .Select(snapshot => new DisplayModeSnapshot(
-            snapshot.GdiName, snapshot.Width, snapshot.Height, snapshot.Frequency))
+            snapshot.GdiName, snapshot.Width, snapshot.Height, snapshot.Frequency, _wasMirrored))
         .ToArray();
 
     /// <inheritdoc />
@@ -69,6 +70,7 @@ public sealed class DisplayModeController : IDisplayModeController
         _snapshots.Clear();
         _snapshots.AddRange(snapshots.Select(snapshot => new DevModeSnapshot(
             snapshot.GdiName, snapshot.Width, snapshot.Height, snapshot.Frequency)));
+        _wasMirrored = snapshots.Any(snapshot => snapshot.Mirrored);
         _appliedModes.Clear();
         foreach (DisplayModeSnapshot snapshot in appliedModes)
         {
@@ -342,12 +344,24 @@ public sealed class DisplayModeController : IDisplayModeController
         ranked.Take(MaxCandidates).ToList();
 
     /// <summary>
-    /// Picks the restore topology flag from the live active-path count: EXTEND with two or
-    /// more displays, INTERNAL with a single one (the OS rejects EXTEND with error 31 there).
-    /// Pure helper, unit tested.
+    /// Picks the restore topology flag from the live active-path count: what the user had
+    /// (CLONE or EXTEND) with two or more displays, INTERNAL with a single one (the OS
+    /// rejects EXTEND with error 31 there). Pure helper, unit tested.
     /// </summary>
-    internal static uint RestoreTopologyFlag(int activePathCount) =>
-        activePathCount > 1 ? SdcTopologyExtend : SdcTopologyInternal;
+    internal static uint RestoreTopologyFlag(int activePathCount, bool wasMirrored = false) =>
+        activePathCount <= 1 ? SdcTopologyInternal
+        : wasMirrored ? SdcTopologyClone
+        : SdcTopologyExtend;
+
+    /// <summary>
+    /// True when the display reports modes but none of this size. A duplicated desktop can
+    /// use a size the laptop panel alone does not offer; once the projector is gone that
+    /// mode can never come back, and retrying would keep the session stuck. An empty list
+    /// means "cannot tell" and is not treated as impossible.
+    /// </summary>
+    internal static bool IsImpossibleMode(DevModeSnapshot snapshot, IReadOnlyList<DisplayMode> available) =>
+        available.Count > 0
+        && !available.Any(m => m.Width == snapshot.Width && m.Height == snapshot.Height);
 
     /// <summary>
     /// Ranks the modes that have the projector's shape (<see cref="PresentationAspect"/>; 16:9
@@ -393,7 +407,8 @@ public sealed class DisplayModeController : IDisplayModeController
     {
         var sw = Stopwatch.StartNew();
 
-        Log.Info("Restore: returning to the OS's default topology", "DisplayMode");
+        Log.Info("Restore: returning to the original topology", "DisplayMode",
+            ("wasMirrored", _wasMirrored.ToString()));
 
         List<DevModeSnapshot> candidates = _snapshots.Where(snapshot =>
         {
@@ -414,7 +429,7 @@ public sealed class DisplayModeController : IDisplayModeController
         // With a single active display, EXTEND is rejected by the OS (Win32 error 31);
         // the correct topology for one display is INTERNAL. Pick the flag from the
         // live path count instead of assuming two displays.
-        uint topologyFlag = RestoreTopologyFlag(_inventory.Query().ActivePaths.Count);
+        uint topologyFlag = RestoreTopologyFlag(_inventory.Query().ActivePaths.Count, _wasMirrored);
         int err = SetDisplayConfig(0, null, 0, null, topologyFlag | SdcApply);
         if (err != ErrorSuccess)
         {
@@ -537,6 +552,15 @@ public sealed class DisplayModeController : IDisplayModeController
             ("targetMode", $"{snap.Width}x{snap.Height}@{snap.Frequency}Hz"));
 
         bool restored = TryRestoreMode(snap, hz => TryRestoreDevModeAt(snap, hz));
+        if (!restored && IsImpossibleMode(snap, DisplayInventory.GetAvailableModes(snap.GdiName)))
+        {
+            Log.Info("Original mode does not exist in the current topology — keeping the mode Windows chose",
+                "DisplayMode",
+                ("gdiName", snap.GdiName),
+                ("targetMode", $"{snap.Width}x{snap.Height}@{snap.Frequency}Hz"));
+            return true;
+        }
+
         if (!restored)
         {
             Log.Warn("Could not restore DEVMODE for display (no compatible mode found).", "DisplayMode",
@@ -574,6 +598,7 @@ public sealed class DisplayModeController : IDisplayModeController
     {
         _snapshots.Clear();
         DisplayTopology topology = _inventory.Query();
+        _wasMirrored = topology.IsMirrored;
         foreach (DisplayPath path in topology.ActivePaths)
         {
             string gdi = path.SourceGdiName;

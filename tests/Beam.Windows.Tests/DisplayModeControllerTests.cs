@@ -187,6 +187,27 @@ public class DisplayModeControllerTests
     }
 
     [Fact]
+    public void RestoreTopologyFlag_ReturnsToDuplicate_WhenThatIsWhatTheUserHad()
+    {
+        Assert.Equal(DisplayNative.SdcTopologyClone, DisplayModeController.RestoreTopologyFlag(2, wasMirrored: true));
+        Assert.Equal(DisplayNative.SdcTopologyInternal, DisplayModeController.RestoreTopologyFlag(1, wasMirrored: true));
+    }
+
+    /// <summary>
+    /// Seen on a real 16:10 laptop with a DELL U2718Q: Duplicate ran at 3840x2160, which the
+    /// panel alone does not offer, so Undo failed forever and the session stayed Active.
+    /// </summary>
+    [Fact]
+    public void IsImpossibleMode_OnlyWhenTheDisplayListsModesWithoutThatSize()
+    {
+        var snapshot = new DisplayModeController.DevModeSnapshot(@"\\.\DISPLAY1", 3840, 2160, 60);
+
+        Assert.True(DisplayModeController.IsImpossibleMode(snapshot, [new DisplayMode(3840, 2400, 60)]));
+        Assert.False(DisplayModeController.IsImpossibleMode(snapshot, [new DisplayMode(3840, 2160, 30)]));
+        Assert.False(DisplayModeController.IsImpossibleMode(snapshot, []));
+    }
+
+    [Fact]
     public void RestoreTopologyFlag_InternalForSingleDisplay()
     {
         Assert.Equal(DisplayNative.SdcTopologyInternal, DisplayModeController.RestoreTopologyFlag(1));
