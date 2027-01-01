@@ -49,8 +49,8 @@ public interface IKeepAwake
 }
 
 /// <summary>
-/// B3 extra: reads and writes the per-user "toast notifications enabled" setting
-/// (Windows Focus Assist / DND). Best-effort: the Windows adapter verifies writes
+/// B3 extra: reads and switches Windows Do Not Disturb (Focus Assist), expressed as
+/// "are toast notifications shown". Best-effort: the Windows adapter verifies writes
 /// by re-reading; tests use a fake.
 /// </summary>
 public interface IDndController
