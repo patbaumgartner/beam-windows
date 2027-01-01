@@ -45,6 +45,7 @@ public sealed class TrayService : IDisposable
     private ContextMenuStrip? _menu;
     private System.Windows.Forms.Timer? _cursorGuard;
     private int _displaysRefreshRunning;
+    private int _nightLightRefreshRunning;
 
     // Optional engine reference for the Settings submenu and the safe-mode balloon
     // (roadmap 1.10/1.12/1.13). Null in tests that only exercise session-state mapping.
@@ -144,15 +145,6 @@ public sealed class TrayService : IDisposable
     }
 
     /// <summary>
-    /// Creates the tray icon at the correct size for the current system DPI.
-    ///
-    /// The shell renders the icon at the appropriate size based on the taskbar's DPI
-    /// context. Providing a properly-sized BITMAP (rather than a tiny 16x16 one)
-    /// avoids the blurry upscaling you see with small icons on high-DPI displays.
-    /// </summary>
-    private static Icon CreateTrayIcon() => CreateTrayIcon(TrayBadge.None);
-
-    /// <summary>
     /// Creates the tray icon at the correct size for the current system DPI, with the
     /// state badge for the given badge kind (B1).
     ///
@@ -214,7 +206,7 @@ public sealed class TrayService : IDisposable
     /// </summary>
     internal static void DrawBeamIcon(Graphics g, int size) => TrayIconRenderer.DrawBrand(g, size);
 
-    private ContextMenuStrip BuildMenu()
+    internal ContextMenuStrip BuildMenu()
     {
         var menu = new ContextMenuStrip();
         menu.ShowImageMargin = false;
@@ -335,7 +327,7 @@ public sealed class TrayService : IDisposable
 
             _nightLightItem = new ToolStripMenuItem("Night Light")
             {
-                Checked = true,
+                Enabled = false, // until the first background read says what the state is
                 CheckOnClick = true,
             };
             _nightLightItem.Click += (_, _) =>
@@ -631,7 +623,6 @@ public sealed class TrayService : IDisposable
                 int error = Marshal.GetLastWin32Error();
                 Log.Warn("Global hotkey registration failed — continuing without it", "Tray",
                     ("combo", combo.DisplayString), ("win32Error", error));
-                _log($"[Hotkey] could not register {combo.DisplayString} (Win32 error {error}); continuing without it.");
                 host.Dispose();
                 return;
             }
@@ -640,13 +631,11 @@ public sealed class TrayService : IDisposable
             _hotkeyHost = host;
             HotkeyRegistered = true;
             Log.Info("Global hotkey registered", "Tray", ("combo", combo.DisplayString));
-            _log($"[Hotkey] {combo.DisplayString} registered — toggles projector mode.");
         }
         catch (Exception ex)
         {
             Log.Exception(ex, "Hotkey",
                 ("operation", "register"), ("combo", combo.DisplayString));
-            _log($"[Hotkey] failed to register {combo.DisplayString}: {ex.Message}");
         }
     }
 
@@ -817,7 +806,7 @@ public sealed class TrayService : IDisposable
     /// the menu honest even when the state changed behind its back (external registry edit,
     /// auto-transition, restore triggered by a display change mid-menu).
     /// </summary>
-    private void RefreshMenuState()
+    internal void RefreshMenuState()
     {
         if (_statusItem is not null)
         {
@@ -849,12 +838,56 @@ public sealed class TrayService : IDisposable
             _startupItem.Checked = _startupEnabled;
             RefreshStartupStateInBackground();
         }
+        if (_presentation is not null)
+        {
+            // The settings window changes these too.
+            SetChecked(_enableItem, _presentation.IsEnabled);
+            SetChecked(_policyModeItem, _presentation.UseMode);
+            SetChecked(_policyDpiItem, _presentation.UseDpi);
+            SetChecked(_policyNightLightItem, _presentation.UseNightLight);
+            RefreshNightLightInBackground();
+        }
         if (_ignoreMenu is not null)
         {
             // B5: rebuild from the cache, then refresh the cache off-thread (A6).
             RebuildIgnoreItems();
             RefreshDisplaysInBackground();
         }
+    }
+
+    private static void SetChecked(ToolStripMenuItem? item, bool value)
+    {
+        if (item is not null)
+        {
+            item.Checked = value;
+        }
+    }
+
+    /// <summary>
+    /// Reads Night Light on the thread pool (registry, see
+    /// <see cref="RefreshStartupStateInBackground"/>) and shows the real state in the menu.
+    /// The item is disabled when the state is unknown, because a toggle would do nothing.
+    /// </summary>
+    private void RefreshNightLightInBackground()
+    {
+        if (_presentation is null || Interlocked.Exchange(ref _nightLightRefreshRunning, 1) == 1)
+        {
+            return;
+        }
+
+        Task.Run(() =>
+        {
+            bool? on = _presentation.IsNightLightOn();
+            Volatile.Write(ref _nightLightRefreshRunning, 0);
+            _ui?.Post(_ =>
+            {
+                if (_nightLightItem is not null)
+                {
+                    _nightLightItem.Enabled = on is not null;
+                    _nightLightItem.Checked = on == true;
+                }
+            }, null);
+        });
     }
 
     /// <summary>
@@ -1063,7 +1096,6 @@ public sealed class TrayService : IDisposable
         string? exePath = Environment.ProcessPath;
         if (exePath is null)
         {
-            _log("[Startup] cannot resolve the Beam executable path.");
             Log.Warn("Canceled sign-in change — could not resolve the executable path.", "Startup");
             _icon.ShowBalloonTip(3000, "Beam", "Could not update the sign-in setting.", ToolTipIcon.Warning);
             return;
@@ -1076,13 +1108,11 @@ public sealed class TrayService : IDisposable
             {
                 key.SetValue(StartupCommand.ValueName, StartupCommand.ValueFor(exePath, launchHidden: true));
                 Log.Info("Added Beam to Windows login (registry Run key)", "Startup");
-                _log("[Startup] added Beam to Windows login.");
             }
             else
             {
                 key.DeleteValue(StartupCommand.ValueName, throwOnMissingValue: false);
                 Log.Info("Removed Beam from Windows login (registry Run key)", "Startup");
-                _log("[Startup] removed Beam from Windows login.");
             }
 
             // Persisted state is now the source of truth — reflect it in the checkbox and
@@ -1104,7 +1134,6 @@ public sealed class TrayService : IDisposable
         {
             Log.Exception(ex, "Startup",
                 ("operation", enable ? "enable" : "disable"));
-            _log($"[Startup] failed to update login entry: {ex.Message}");
 
             if (_startupItem is not null)
             {

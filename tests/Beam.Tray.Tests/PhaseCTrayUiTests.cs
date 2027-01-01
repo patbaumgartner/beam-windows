@@ -109,6 +109,50 @@ public class PhaseCTrayUiTests
         }
     }
 
+    // ── Tray menu and settings window stay in step ───────────────────────────────
+
+    [Fact]
+    public void TrayMenu_OnOpening_ShowsSettingsChangedElsewhere()
+    {
+        using var h = new Harness();
+        using var tray = new TrayService(h.Session, presentation: h.Manager);
+        using System.Windows.Forms.ContextMenuStrip menu = tray.BuildMenu();
+        System.Windows.Forms.ToolStripMenuItem dpi = Find(menu.Items, "Control DPI");
+        Assert.True(dpi.Checked);
+
+        h.Manager.UseDpi = false; // what the settings window does
+        tray.RefreshMenuState();
+
+        Assert.False(dpi.Checked);
+    }
+
+    [Fact]
+    public void SettingsViewModel_RaisesForSettingsChangedFromTheTray_UntilDisposed()
+    {
+        using var h = new Harness();
+        var vm = new SettingsViewModel(h.Manager);
+        var raised = new List<string?>();
+        vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+        h.Manager.UseMode = false;
+        Assert.Contains(nameof(SettingsViewModel.UseMode), raised);
+        Assert.DoesNotContain(nameof(SettingsViewModel.Hotkey), raised);
+
+        vm.Dispose();
+        raised.Clear();
+        h.Manager.UseMode = true;
+        Assert.Empty(raised);
+    }
+
+    private static System.Windows.Forms.ToolStripMenuItem Find(
+        System.Windows.Forms.ToolStripItemCollection items, string text) =>
+        Flatten(items).Single(i => i.Text == text);
+
+    private static IEnumerable<System.Windows.Forms.ToolStripMenuItem> Flatten(
+        System.Windows.Forms.ToolStripItemCollection items) =>
+        items.OfType<System.Windows.Forms.ToolStripMenuItem>()
+            .SelectMany(i => Flatten(i.DropDownItems).Prepend(i));
+
     // ── C2: TrayPresentation helpers (timed pause, shortcut hint) ────────────────
 
     [Fact]
