@@ -2,11 +2,12 @@
 
 > Plug in. Look right. Every time.
 
-**Status:** Plan accepted by the product owner. **0.3.2 shipped 2026-11-27** (production-safety patch on 0.3.1), building on
-0.2.0 "Presenter Edition" with Mirror/Extend projector-screen selection, simulated
-presentation mode for manual apply without a projector, self-contained distributions, a real
-`beam` command, and broad reliability hardening. `Win+P` remains reserved for Windows
-(default hotkey `Win+Alt+P`). See [CHANGELOG.md](../CHANGELOG.md) §0.3.2.
+**Looking for how to install or use Beam?** That is in the [main README](../README.md). This folder
+holds the design: research, use cases, architecture, decisions and delivery notes. Much of it was
+written before the first release, so where it differs from the app, the
+[changelog](../CHANGELOG.md) and [06-development](06-development/architecture.md) are current.
+
+**Status:** 0.4.0, released 2027-01-01.
 **Author:** planning session, 2026-10-29 (refactor documented 2026-11-01)
 **Target OS:** Windows 11 (validated against 26H2, build 26300)
 **Target PowerToys:** 0.102.3001.0 (released 2026-10-27)
@@ -19,7 +20,7 @@ Beam is a small, per-user Windows utility that notices when a projector becomes 
 active display and atomically switches the machine into a "presentation state":
 a correct 16:9 mode (instead of the laptop's 16:10 panel mode), a usable scaling
 factor, and Night Light temporarily off — then restores every one of those settings
-exactly when the projector goes away. It is event-driven, needs no admin rights,
+exactly when the projector goes away. It needs no admin rights,
 never leaves a display in an unsupported mode, and offers one-click undo.
 
 ## 2. What already exists (checked, not assumed)

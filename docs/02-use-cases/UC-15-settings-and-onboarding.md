@@ -26,6 +26,7 @@ clear, small settings surface.
 - Pause (until time)
 - Global hotkey (default `Win+Alt+P`; `Win+P` is rejected in any spelling — it stays with
   Windows' projector flyout)
+- Tell me when a new version is available (on; see ADR-0020)
 - Language (system default)
 
 **Projector mode**
@@ -52,7 +53,7 @@ clear, small settings surface.
 - "Safe mode" indicator + reset
 
 ## Main flow
-1. Open from tray; window is a single WinUI 3 page with a navigation view.
+1. Open from tray; window is a single scrolling WPF page that follows the Windows theme.
 2. Changes apply immediately (no OK/Apply), persisted debounced.
 3. "Reset to defaults" requires confirmation.
 
@@ -77,7 +78,7 @@ clear, small settings surface.
 - AC5: all strings localized; keyboard navigable; high-contrast safe.
 
 ## Edge cases
-- Multiple monitors with different DPIs (WinUI 3 handles).
+- Multiple monitors with different DPIs (WPF per-monitor DPI handles).
 - Settings changed while a session is active: re-plan only on next connect, except
   "disable" which restores immediately.
 - Roaming: never sync (per-machine display state).
