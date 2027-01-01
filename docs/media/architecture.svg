@@ -1,75 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="560" viewBox="0 0 760 560" font-family="Segoe UI, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" role="img" aria-labelledby="t d">
+  <title id="t">How Beam is built</title>
+  <desc id="d">Beam.Tray and Beam.Cli are the programs. Both use Beam.App, which decides what happens, and Beam.Windows, which talks to Windows. Those two never reference each other: Beam.App asks through ports defined in Beam.Core and Beam.Windows implements them. Beam.Core holds the rules and depends on nothing.</desc>
+  <style>
+    svg { --bg:#ffffff; --edge:#d9e0e7; --ink:#1b2733; --soft:#566575; --panel:#f4f7fa; --line:#7b8a99;
+          --cyan:#00aed8; --cyan-bg:#e3f6fb; --cyan-ink:#006a92; --warm:#d98a1f; --warm-bg:#fdf1de; --warm-ink:#8a5200;
+          --calm:#8795a3; --calm-bg:#eef2f5; --good:#2c9a5b; --good-bg:#e5f6ec; --good-ink:#1c6b3e; --bad:#d64545; --bad-bg:#fdeaea; --bad-ink:#a32626; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#151b23; --edge:#303a46; --ink:#edf2f7; --soft:#a3b1bf; --panel:#1d2630; --line:#8494a4;
+            --cyan-bg:#0c3442; --cyan-ink:#7fdcf3; --warm-bg:#3d2b10; --warm-ink:#f6c77f;
+            --calm-bg:#28323d; --good-bg:#12351f; --good-ink:#8fdcaa; --bad-bg:#421d1f; --bad-ink:#ffaaaa; } }
+    text { font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill:var(--ink); }
+    .b { font-weight:600; } .m { text-anchor:middle; } .s { fill:var(--soft); }
+    .flow { fill:none; stroke:var(--line); stroke-width:1.75; marker-end:url(#tip); }
+  </style>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0 L10 5 L0 10 z" fill="#5b6b7a"/>
+    <marker id="tip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 z" style="fill:var(--line)"/>
     </marker>
   </defs>
-  <rect width="760" height="560" fill="#ffffff"/>
-
-  <!-- Title -->
-  <text x="380" y="34" text-anchor="middle" font-size="20" font-weight="600" fill="#1f2933">Beam architecture</text>
-  <text x="380" y="56" text-anchor="middle" font-size="12" fill="#5b6b7a">dependencies point downward — Core depends on nothing</text>
-
-  <!-- Composition roots row -->
-  <g>
-    <rect x="40" y="90" width="200" height="64" rx="10" fill="#e7f0fb" stroke="#2f6fab" stroke-width="1.5"/>
-    <text x="140" y="118" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Beam.Tray</text>
-    <text x="140" y="138" text-anchor="middle" font-size="11" fill="#5b6b7a">tray app (WinForms)</text>
-
-    <rect x="280" y="90" width="200" height="64" rx="10" fill="#e7f0fb" stroke="#2f6fab" stroke-width="1.5"/>
-    <text x="380" y="118" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Beam.Cli</text>
-    <text x="380" y="138" text-anchor="middle" font-size="11" fill="#5b6b7a">scripting &amp; CI (console)</text>
-
-    <rect x="520" y="90" width="200" height="64" rx="10" fill="#e7f0fb" stroke="#2f6fab" stroke-width="1.5"/>
-    <text x="620" y="118" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Beam.Windows</text>
-    <text x="620" y="138" text-anchor="middle" font-size="11" fill="#5b6b7a">Win32 adapters (CCD, DPI)</text>
-  </g>
-
-  <!-- Arrows down to App -->
-  <line x1="140" y1="154" x2="140" y2="210" stroke="#5b6b7a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="380" y1="154" x2="380" y2="210" stroke="#5b6b7a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="620" y1="154" x2="620" y2="210" stroke="#5b6b7a" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- App layer -->
-  <rect x="180" y="210" width="400" height="120" rx="10" fill="#fdf3e3" stroke="#b7791f" stroke-width="1.5"/>
-  <text x="380" y="236" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Beam.App</text>
-  <text x="380" y="254" text-anchor="middle" font-size="11" fill="#5b6b7a">orchestration via ports — net11.0, no Windows types</text>
-  <g font-size="11" fill="#1f2933">
-    <rect x="200" y="270" width="110" height="40" rx="6" fill="#ffffff" stroke="#d3a94e"/>
-    <text x="255" y="294" text-anchor="middle">SessionManager</text>
-    <rect x="325" y="270" width="110" height="40" rx="6" fill="#ffffff" stroke="#d3a94e"/>
-    <text x="380" y="294" text-anchor="middle">PresentationManager</text>
-    <rect x="450" y="270" width="110" height="40" rx="6" fill="#ffffff" stroke="#d3a94e"/>
-    <text x="505" y="294" text-anchor="middle">JournalStore</text>
-  </g>
-
-  <!-- Arrow down to Core -->
-  <line x1="380" y1="330" x2="380" y2="386" stroke="#5b6b7a" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- Core layer -->
-  <rect x="120" y="386" width="520" height="130" rx="10" fill="#e9f7ef" stroke="#2f855a" stroke-width="1.5"/>
-  <text x="380" y="412" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2933">Beam.Core — the domain</text>
-  <text x="380" y="430" text-anchor="middle" font-size="11" fill="#5b6b7a">net11.0 · pure C# · no P/Invoke, no WinForms</text>
-  <g font-size="11" fill="#1f2933">
-    <rect x="140" y="446" width="110" height="40" rx="6" fill="#ffffff" stroke="#68a97e"/>
-    <text x="195" y="464" text-anchor="middle">Display topology</text>
-    <text x="195" y="478" text-anchor="middle">aspect · trigger</text>
-    <rect x="265" y="446" width="110" height="40" rx="6" fill="#ffffff" stroke="#68a97e"/>
-    <text x="320" y="464" text-anchor="middle">DPI ladder</text>
-    <text x="320" y="478" text-anchor="middle">scale planner</text>
-    <rect x="390" y="446" width="110" height="40" rx="6" fill="#ffffff" stroke="#68a97e"/>
-    <text x="445" y="464" text-anchor="middle">Night Light</text>
-    <text x="445" y="478" text-anchor="middle">blob codec</text>
-    <rect x="515" y="446" width="105" height="40" rx="6" fill="#ffffff" stroke="#68a97e"/>
-    <text x="567" y="464" text-anchor="middle">Ports</text>
-    <text x="567" y="478" text-anchor="middle">(interfaces)</text>
-  </g>
-
-  <!-- Legend -->
-  <g font-size="11">
-    <rect x="40" y="240" width="110" height="58" rx="6" fill="#f5f5f5" stroke="#dddddd"/>
-    <text x="95" y="262" text-anchor="middle" fill="#1f2933" font-weight="600">5 projects</text>
-    <text x="95" y="280" text-anchor="middle" fill="#5b6b7a">decoupled by</text>
-    <text x="95" y="290" text-anchor="middle" fill="#5b6b7a">architecture tests</text>
-  </g>
+  <rect x=".5" y=".5" width="759" height="469" rx="12" style="fill:var(--bg);stroke:var(--edge)"/>
+  <rect x="24" y="24" width="712" height="100" rx="12" style="fill:var(--panel);stroke:var(--edge)"/>
+  <text x="44" y="48" font-size="12" class="b s">Programs</text>
+  <rect x="44" y="58" width="326" height="52" rx="10" style="fill:var(--cyan-bg);stroke:var(--cyan);stroke-width:1.5"/>
+  <text x="207" y="80" font-size="15" class="m b">Beam.Tray</text>
+  <text x="207" y="98" font-size="12" class="m s">Tray icon, menu, Settings, Diagnostics</text>
+  <rect x="390" y="58" width="326" height="52" rx="10" style="fill:var(--cyan-bg);stroke:var(--cyan);stroke-width:1.5"/>
+  <text x="553" y="80" font-size="15" class="m b">Beam.Cli</text>
+  <text x="553" y="98" font-size="12" class="m s">The beam command for scripts</text>
+  <path class="flow" d="M207 124 V160"/>
+  <path class="flow" d="M553 124 V160"/>
+  <rect x="24" y="162" width="366" height="124" rx="10" style="fill:var(--warm-bg);stroke:var(--warm);stroke-width:1.5"/>
+  <text x="207" y="187" font-size="15" class="m b">Beam.App</text>
+  <text x="207" y="205" font-size="12" class="m s">Decides what happens, and in which order</text>
+  <rect x="38" y="220" width="108" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="92.0" y="239.5" font-size="12" class="m">Apply + undo</text>
+  <rect x="153" y="220" width="108" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="207.0" y="239.5" font-size="12" class="m">Crash recovery</text>
+  <rect x="268" y="220" width="108" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="322.0" y="239.5" font-size="12" class="m">Update check</text>
+  <text x="207" y="272" font-size="11.5" class="m s">No Windows code</text>
+  <rect x="410" y="162" width="326" height="124" rx="10" style="fill:var(--warm-bg);stroke:var(--warm);stroke-width:1.5"/>
+  <text x="573" y="187" font-size="15" class="m b">Beam.Windows</text>
+  <text x="573" y="205" font-size="12" class="m s">Talks to Windows</text>
+  <rect x="424" y="220" width="72" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="460.0" y="239.5" font-size="12" class="m">Displays</text>
+  <rect x="502" y="220" width="72" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="538.0" y="239.5" font-size="12" class="m">Text size</text>
+  <rect x="580" y="220" width="80" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="620.0" y="239.5" font-size="12" class="m">Night Light</text>
+  <rect x="666" y="220" width="56" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="694.0" y="239.5" font-size="12" class="m">Sound</text>
+  <text x="573" y="272" font-size="11.5" class="m s">Win32 and registry calls</text>
+  <path class="flow" d="M207 286 V338"/>
+  <path class="flow" d="M573 286 V338"/>
+  <text x="219" y="317" font-size="12" class="s">asks through ports</text>
+  <text x="585" y="317" font-size="12" class="s">implements the ports</text>
+  <rect x="24" y="340" width="712" height="106" rx="10" style="fill:var(--good-bg);stroke:var(--good);stroke-width:1.5"/>
+  <text x="380" y="365" font-size="15" class="m b">Beam.Core</text>
+  <text x="380" y="383" font-size="12" class="m s">The rules. Depends on nothing</text>
+  <rect x="44" y="398" width="162" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="125.0" y="417.5" font-size="12" class="m">When to act</text>
+  <rect x="214" y="398" width="162" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="295.0" y="417.5" font-size="12" class="m">Screen shapes</text>
+  <rect x="384" y="398" width="162" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="465.0" y="417.5" font-size="12" class="m">Readable scale</text>
+  <rect x="554" y="398" width="162" height="30" rx="6" style="fill:var(--bg);stroke:var(--edge)"/>
+  <text x="635.0" y="417.5" font-size="12" class="m">Ports (interfaces)</text>
 </svg>

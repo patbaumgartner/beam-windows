@@ -13,7 +13,7 @@ Beam removes the black bars, makes the text readable and turns Night Light off. 
 laptop goes back to exactly how it was.
 
 <p>
-  <img src="docs/media/before-after.svg" alt="Before: a 16:10 laptop picture with black bars left and right on a 16:9 projector. After: the picture fills the screen at a readable size" width="720">
+  <img src="docs/media/before-after.svg" alt="Without Beam: black bars, tiny text and an orange tint on the projector. With Beam: the picture fills the screen, is easy to read and has true colours" width="720">
 </p>
 
 Windows has no setting for this. *Duplicate* keeps your laptop's own shape, so a 16:10 laptop on a
@@ -141,7 +141,7 @@ beam restore
 The engine is deliberately layered:
 
 <p>
-  <img src="docs/media/architecture.svg" alt="Beam layering: Tray, Cli, Windows adapters on top; Beam.App orchestration in the middle; Beam.Core domain at the bottom" width="640">
+  <img src="docs/media/architecture.svg" alt="Beam.Tray and Beam.Cli use Beam.App and Beam.Windows, which never reference each other and both build on Beam.Core" width="640">
 </p>
 
 | Layer | Knows about | Never references |
@@ -157,7 +157,7 @@ screen blanking. The session state machine is exhaustively matrix-tested (every 
 every transition):
 
 <p>
-  <img src="docs/media/session-state-machine.svg" alt="Session state machine: Idle → Applying → Active → Restoring → Idle, with Paused side-state" width="640">
+  <img src="docs/media/session-state-machine.svg" alt="Session states: Idle, Detecting, Applying, Active, Restoring and back to Idle; a failed step goes to Restoring, and Idle or Active can be paused" width="640">
 </p>
 
 That split also means the pure engine can be donated to PowerToys as-is
