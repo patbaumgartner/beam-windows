@@ -16,8 +16,10 @@ Current version is **0.3.2** (per `Directory.Build.props` default).
 ### Changed
 - **Beam matches the projector's shape.** 16:10 (WUXGA) and 4:3 projectors get a mode in their own
   aspect ratio instead of a forced 16:9 that added black bars. 16:9 projectors behave as before.
-- **New icon.** A proper high-beam symbol with a D-shaped headlamp and an even outline replaces
+- **New icon.** A proper high-beam symbol with a D-shaped headlamp, a tapered beam and an even outline replaces
   the ring whose edge did not line up. It is original artwork, drawn to stay clear at 16 px.
+- **Simpler tray menu.** *Apply* and *Undo* come first, and the *Settings* submenu is gone: its
+  Enable and Policy switches are in the settings window. The menu follows the Windows dark theme.
 - The installer ticks *Launch Beam at sign-in* by default. Upgrades keep the earlier choice.
 - Uninstall asks for a running Beam to be closed first, so it can restore the display.
 - The wording of the `beam apply --dry-run` plan no longer promises 16:9.
@@ -38,6 +40,8 @@ Current version is **0.3.2** (per `Directory.Build.props` default).
   cheap check first and reads the details only when something changed.
 - Beam's hidden helper window no longer appears in Alt+Tab.
 - The tray menu shows the real Night Light state and follows changes made in Settings.
+- Ticks in the tray menu are visible; they were never drawn before.
+- The tray menu says so when Beam is turned off in Settings, instead of "Monitoring".
 - Detection latency in the monitor measures detection, and its history no longer grows forever.
 
 ## [0.3.2] — 2026-11-27
