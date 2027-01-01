@@ -146,6 +146,10 @@ public sealed class PresentationManager : IDisposable
     private readonly object _dismissedLock = new();
     private readonly HashSet<string> _dismissedTargets = new(StringComparer.Ordinal);
 
+    // Undo can return to a duplicated desktop with black bars. That state is the user's
+    // choice until it has been seen gone; otherwise any later event would present again.
+    private bool _mismatchDismissed;
+
     /// <summary>Raised when safe mode is entered or cleared (UC-12 AC5: must be visible).</summary>
     public event Action<bool>? SafeModeChanged;
 
@@ -950,6 +954,14 @@ public sealed class PresentationManager : IDisposable
             return;
         }
 
+        if (state is SessionState.Idle && currCount > prevCount)
+        {
+            lock (_dismissedLock)
+            {
+                _mismatchDismissed = false; // connecting a display is a new request
+            }
+        }
+
         DisplayTopology topology = QueryTopology();
         bool triggerMet = ShouldAutoApply(topology);
 
@@ -1006,9 +1018,19 @@ public sealed class PresentationManager : IDisposable
                 .ToList();
         }
 
-        if (TriggerCondition.IsMet(topology, ignored))
+        bool mismatch = TriggerCondition.IsMet(topology, ignored);
+        lock (_dismissedLock)
         {
-            return !settledRecheck || undismissed.Count > 0;
+            // Mid-sequence states say nothing about what the user wants.
+            if (!mismatch && _session.State is not (SessionState.Applying or SessionState.Active or SessionState.Restoring))
+            {
+                _mismatchDismissed = false;
+            }
+
+            if (mismatch)
+            {
+                return undismissed.Count > 0 || (!settledRecheck && !_mismatchDismissed);
+            }
         }
 
         IReadOnlyList<DeviceProfile> devices = _knownDevices;
@@ -1097,6 +1119,11 @@ public sealed class PresentationManager : IDisposable
         Log.Info("RestoreNow: running restore on user request.", "Manual",
             ("state", _session.State.ToString()));
         DismissCurrentTargets();
+        lock (_dismissedLock)
+        {
+            _mismatchDismissed = true;
+        }
+
         return RestoreSequenceAsync();
     }
 

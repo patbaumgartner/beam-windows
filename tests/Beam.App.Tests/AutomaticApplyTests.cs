@@ -51,6 +51,29 @@ public class AutomaticApplyTests
     }
 
     [Fact]
+    public async Task UndoBackToDuplicate_StaysUndone_UntilDuplicateIsChosenAgain()
+    {
+        using var h = Create(Topologies.MirroredWithMismatch());
+        h.Manager.UseMode = false; // Undo leaves the mirrored mismatch in place
+        await h.Manager.ApplyNowAsync();
+        await h.Manager.RestoreNowAsync();
+        await PastWindowAsync();
+
+        // An unrelated change (say, the user's own DPI tweak) long after the undo.
+        h.Changes.Raise(Topologies.Snapshot(2), Topologies.Snapshot(2));
+        await h.Manager.PendingTask;
+        Assert.Equal(SessionState.Idle, h.Session.State);
+
+        // Leaving Duplicate and choosing it again is a new request.
+        h.Topology.Topology = Topologies.InternalOnly();
+        h.Changes.Raise(Topologies.Snapshot(2), Topologies.Snapshot(1));
+        await h.Manager.PendingTask;
+        h.Topology.Topology = Topologies.MirroredWithMismatch();
+        h.Changes.Raise(Topologies.Snapshot(1), Topologies.Snapshot(2));
+        await WaitForAsync(h, SessionState.Active);
+    }
+
+    [Fact]
     public async Task WuxgaProjector_1610Source_PassesVerification()
     {
         using var h = Create(WuxgaMirror(1920, 1080)); // 16:9 desktop on a 16:10 projector: bars
