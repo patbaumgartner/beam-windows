@@ -143,6 +143,7 @@ internal static class Program
         var timeline = new TimelineBuffer();
         var timelineSink = new TimelineSink(sink, timeline);
         Log.SetSink(timelineSink);
+        LogUnhandledExceptions();
 
         ApplicationConfiguration.Initialize();
 
@@ -226,15 +227,18 @@ internal static class Program
         string appVersion = typeof(Program).Assembly.GetName().Version?.ToString() ?? "unknown";
         string statusPath = Path.Combine(FileLogSink.DefaultDirectory, "status.json");
         string[] diagSecrets = { Environment.MachineName, Environment.UserName }; // A4: redacted from exports
+        var settingsWindow = new SingleWindow(() => new SettingsWindow(new SettingsViewModel(presentation)
+        {
+            OpenLogFolder = () => OpenLogFolder(),
+        }));
+        var diagnosticsWindow = new SingleWindow(() => new DiagnosticsWindow(new DiagnosticsViewModel(
+            presentation, session, timeline, appVersion,
+            FileLogSink.DefaultDirectory, statusPath, diagSecrets)));
         context.Tray.SettingsRequested += () =>
         {
             try
             {
-                var window = new SettingsWindow(new SettingsViewModel(presentation)
-                {
-                    OpenLogFolder = () => OpenLogFolder(),
-                });
-                window.Show();
+                settingsWindow.ShowOrActivate();
             }
             catch (Exception ex)
             {
@@ -245,10 +249,7 @@ internal static class Program
         {
             try
             {
-                var window = new DiagnosticsWindow(new DiagnosticsViewModel(
-                    presentation, session, timeline, appVersion,
-                    FileLogSink.DefaultDirectory, statusPath, diagSecrets));
-                window.Show();
+                diagnosticsWindow.ShowOrActivate();
             }
             catch (Exception ex)
             {
@@ -315,6 +316,37 @@ internal static class Program
         // If restoration fails, ShutdownAsync leaves the recovery journal armed for next launch.
         presentation.ShutdownAsync().GetAwaiter().GetResult();
         Log.Info("Application.Run returned — presentation drained and cleanup complete.", "Shutdown");
+    }
+
+    /// <summary>
+    /// A background app has no console, so an unlogged crash leaves no trace at all. UI
+    /// exceptions are logged and survived: one failed click must not end a presentation.
+    /// </summary>
+    private static void LogUnhandledExceptions()
+    {
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) =>
+            Log.Exception(e.Exception, "Crash", ("source", "WinForms"));
+
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.UnhandledException += (_, e) =>
+        {
+            Log.Exception(e.Exception, "Crash", ("source", "WPF"));
+            e.Handled = true;
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log.Exception(e.Exception, "Crash", ("source", "Task"));
+            e.SetObserved();
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception ex)
+            {
+                Log.Exception(ex, "Crash", ("source", "AppDomain"), ("terminating", e.IsTerminating));
+            }
+        };
     }
 
     /// <summary>A7: opens the log folder in Explorer (explicit shell launch).</summary>

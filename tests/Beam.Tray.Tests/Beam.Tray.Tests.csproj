@@ -3,6 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>12</LangVersion>
@@ -26,6 +27,8 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- The WPF SDK drops System.IO from the implicit usings. -->
+    <Using Include="System.IO" />
   </ItemGroup>
 
 </Project>
