@@ -8,116 +8,41 @@
 [![.NET](https://img.shields.io/badge/.NET-11-blueviolet)](global.json)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Beam is a small, per-user Windows tray app that gives you a **presentation state** the
-moment you plug in a projector: it removes the black bars, applies a readable DPI, and
-temporarily turns **Night Light** off — then restores every setting **exactly** when the
-projector disconnects.
-
-```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
-flowchart LR
-    A["Plug in projector<br/><br/>- duplicate mode<br/>- 16:9 shared source<br/>  (no more black bars)<br/>- readable DPI<br/>- Night Light OFF"]
-    --> B["Disconnect<br/><br/>- restore original<br/>  topology + resolution<br/>- restore DPI<br/>- restore Night Light<br/>  (semantic, verified)"]
-```
+Beam is a small Windows 11 tray app for people who present. Mirror your laptop to a projector and
+Beam removes the black bars, makes the text readable and turns Night Light off. Unplug, and your
+laptop goes back to exactly how it was.
 
 <p>
-  <img src="docs/media/before-after.svg" alt="Before: mirrored 16:10 desktop letterboxed on a 16:9 projector; after: shared 16:9 source with readable DPI" width="720">
+  <img src="docs/media/before-after.svg" alt="Before: a 16:10 laptop picture with black bars left and right on a 16:9 projector. After: the picture fills the screen at a readable size" width="720">
 </p>
 
-## Why
+Windows has no setting for this. *Duplicate* keeps your laptop's own shape, so a 16:10 laptop on a
+16:9 projector gets black bars and tiny text every time.
 
-Windows' "Duplicate" mode mirrors your laptop's *own* aspect ratio. If your panel is
-16:10 and the projector is 16:9, you get black bars and tiny text every single time you
-present. No built-in feature fixes this, and no mainstream Windows utility does the whole
-job — detect → fix → roll back. That gap is why Beam exists (full rationale in
-[docs/README.md](docs/README.md)).
+## Install
 
-## Features
+1. Download `BeamSetup-<version>.exe` from the
+   [latest release](https://github.com/patbaumgartner/beam-windows/releases/latest) and run it.
+2. Keep **Launch Beam at sign-in** ticked.
 
-- 🖥️ **Automatic trigger** — watches displays, and the moment an external display is
-  mirrored with an aspect mismatch, Beam goes to work.
-- 🔌 **Present on connect** — opt in per display under *Settings → Devices*, and Beam starts
-  presenting as soon as that projector is plugged in, even if Windows extended the desktop.
-- 📐 **Matches the projector's shape** — picks the best mode the shared source supports in
-  the projector's own aspect ratio (16:9 for most, 16:10 for WUXGA, 4:3 for older ones), 60 Hz
-  preferred, with the projector's **native resolution ranked first** (switchable in Settings).
-- 🖥️➡️🖥️ **Mirror or Extend — your choice** — the *Projector screen* setting (persisted in
-  `settings.json`, default **Mirror**) decides what Beam does when it applies presentation
-  mode: mirror the laptop onto the projector with a shared 16:9 source, or **extend** onto
-  the projector and put the best 16:9 mode on the external display. Extend is the right
-  choice for projectors that cannot mirror cleanly (e.g. video-wall processors).
-- 🔍 **Readable DPI** — scales the shared source to a sane value via the same undocumented
-  API the Settings app uses.
-- 🌙 **Night Light awareness** — temporarily disables the *real* Windows Night Light
-  (CloudStore state, verified by re-read) and restores it semantically on disconnect.
-- ↩️ **Exact rollback** — restores topology, sourced resolutions, Night Light, DPI, and the
-  extras when the display goes away. Safe even if Beam is killed mid-fix.
-- 😴 **Presentation extras** — while presenting: keep the display awake, silence
-  notification toasts (Do Not Disturb), switch audio to the projector's HDMI output. Each
-  is switchable in Settings, and a failing extra never breaks the fix.
-- 🎛️ **Settings window** — enable/hotkey, pause preset (15 min / 1 h / indefinite),
-  projector-mode policy (projector screen Mirror/Extend, prefer native resolution, fixed DPI
-  target, Night Light, restore on disconnect), extras, a known-devices table (auto-apply /
-  present on connect / forget), and advanced options (export settings, open log folder, safe-mode
-  indicator + reset). The **hotkey defaults to Win+Alt+P**; `Win+P` is rejected in any
-  spelling because it belongs to Windows' own projector flyout and is never registered by
-  Beam.
-- 🧯 **Diagnostics window** — live 200-event timeline, a copyable summary, and a sanitized
-  export bundle (no machine/user names) to attach to a bug report, plus re-evaluate-now and
-  safe-mode reset.
-- 🖱️ **Responsive tray menu** — status header, then *Apply projector mode now* (with the
-  global-hotkey hint; with **no monitor connected it simulates presentation mode** instead of
-  failing — Night Light off, DPI applied, extras on, stays Active until Undo) and *Undo projector
-  mode*. Below that: Pause/Resume plus **Pause for 15 min / 1 h**, **Night Light**, **Ignore this
-  display**, **Launch at sign-in**, **Settings…**, **Diagnostics…** and *Open log folder*.
-- 🌗 **Light and dark** — the menu and both windows have the Windows 11 look and follow your theme.
-- 🔔 **Tells you about new versions** — once a day Beam asks GitHub for the latest release and adds
-  a line to the menu when there is one. It never downloads or installs anything by itself. This is
-  its only network access; switch it off under *Settings → General* and Beam stays offline.
-- 💠 **High-beam icon** — the tray icon and the `Beam.exe` icon are the scalable SVG in
-  Pantone 638C over a deep halo, rasterised by `installer/generate-icon.ps1`; rendered
-  crisp at any size and readable on light and dark taskbars (see
-  [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md)).
-- 🧰 **CLI** — `beam status`, `beam devices`, `beam apply`, `beam restore`,
-  `beam dpi`, `beam nightlight` with `--json` and documented exit codes — for scripts and
-  power users.
-- 🔒 **No admin** — per-user install and runtime; never elevates.
-- 🧪 **Tested** — over 1000 xUnit tests, with the application layer driven entirely through
-  fake ports. Core is at ~91% line coverage and App at ~94%; see
-  [test-strategy.md](docs/05-delivery/test-strategy.md) and
-  [docs/06-development/testing.md](docs/06-development/testing.md).
+That's all: Beam waits in the tray, and its defaults suit most people. It needs Windows 11, but no
+admin rights and no .NET installation.
 
-## Quick start
-
-### Installer (recommended)
-
-Download the latest installer from the
-[Releases](https://github.com/patbaumgartner/beam-windows/releases) page and run it.
-Beam is not code-signed (see [ADR-0016](docs/04-adr/ADR-0016-distribution.md)), so
-Windows SmartScreen may show an "unknown publisher" warning — that's expected; each
-release also ships `SHA256SUMS.txt` to verify the download.
-Keep **Launch Beam at sign-in** ticked. That's it — Beam lives in the tray.
-The installer and portable ZIP are **self-contained**: no .NET runtime or SDK installation is
-required on the machine where Beam runs. Each package includes the MIT license, third-party
-attribution, and a `SHA256SUMS.txt` file for integrity verification.
-
-### Build from source
-
-[.NET 11 SDK](https://dot.net) is required (version pinned in `global.json`).
+Windows SmartScreen may warn about an "unknown publisher", because Beam is
+[not code-signed](docs/04-adr/ADR-0016-distribution.md). Choose *More info → Run anyway*. To check
+the download first, compare it with `SHA256SUMS.txt` on the release page:
 
 ```powershell
-git clone https://github.com/patbaumgartner/beam-windows.git
-cd beam-windows
-dotnet build Beam.sln
-dotnet test Beam.sln
-pwsh eng/coverage.ps1        # per-assembly coverage table
+Get-FileHash .\BeamSetup-*.exe -Algorithm SHA256
 ```
 
-The suite runs on any Windows machine with the SDK; no projector is required. See
-[docs/06-development/testing.md](docs/06-development/testing.md) for the test layout and
-[architecture.md](docs/06-development/architecture.md) for the dependency rules.
+Prefer not to install? `beam-<version>-portable.zip` holds the same app. Extract it and start
+`Beam.exe`.
 
-## Usage
+## Using Beam
+
+Plug in the projector and choose *Duplicate* (`Win+P`). Beam does the rest, usually within a few
+seconds. To start or undo it yourself, press **Win+Alt+P** or right-click the tray icon.
 
 <p>
   <picture>
@@ -130,25 +55,46 @@ The suite runs on any Windows machine with the SDK; no projector is required. Se
   </picture>
 </p>
 
-### Tray
-
 | Menu item | What it does |
 |---|---|
-| **Status** | Rich session header (read-only) |
-| **Update available** | Only there when a newer release exists; opens its download page |
-| **Apply projector mode now** | Manually run the fix (shows the global-hotkey hint); enabled only while idle. With no external monitor connected it **simulates** presentation mode (Night Light off, DPI applied, extras on) and stays Active until Undo |
-| **Undo projector mode** | One-click revert of an active fix (mode + DPI + Night Light + extras); enabled only while presenting |
-| **Pause / Resume** | Stop / restart reacting to display changes |
-| **Pause for 15 min / 1 h** | Timed pause with automatic resume |
-| **Night Light** | Turn Windows Night Light on or off; the tick shows its real state |
-| **Ignore this display** | Leave a connected display alone from now on |
-| **Launch at sign-in** | Add/remove Beam from Windows startup (HKCU Run key) |
-| **Settings…** | Opens the settings window (general, projector mode, extras, devices, advanced) |
-| **Diagnostics…** | Live event timeline, copy summary, sanitized export bundle, re-evaluate now, reset safe mode |
-| **Open log folder** | Opens `%LOCALAPPDATA%\Beam` with `beam.log` / `beam-detailed.jsonl` |
-| **Exit Beam** | Quit |
+| **Update available** | Appears when a newer release exists and opens its download page |
+| **Apply projector mode now** | Starts projector mode by hand. With no projector connected it still applies the text size, Night Light and extras, until you undo |
+| **Undo projector mode** | Puts everything back |
+| **Pause Beam**, **Pause for 15 min / 1 h** | Stops reacting to displays, until you resume or for a set time |
+| **Night Light** | Turns Windows Night Light on or off |
+| **Ignore this display** | Leaves a connected display alone from now on |
+| **Launch at sign-in** | Starts Beam with Windows |
+| **Settings…**, **Diagnostics…**, **Open log folder** | Options, recent events, and the files for a bug report |
 
-### CLI
+### Good to know
+
+- **Projector shows up as a second screen?** Tick **Present on connect** for it under
+  *Settings → Devices*. Beam then starts as soon as it is plugged in, even if Windows extends the
+  desktop.
+- **Projector cannot mirror cleanly?** Set *Projector screen* to **Extend** in Settings.
+- **A desk monitor triggers Beam?** Choose *Ignore this display* in the menu.
+- **Nothing happens?** Beam only steps in when the shapes differ. *Diagnostics…* shows what it saw.
+
+## What it changes
+
+| While presenting | Afterwards |
+|---|---|
+| Resolution in the projector's own shape (16:9, 16:10 or 4:3), native first | Original resolution and layout |
+| Readable text size (DPI scale) | Original scale |
+| Night Light off | Night Light as it was |
+| Display stays awake, notifications silenced, sound through HDMI | As before |
+
+Each of these can be switched off in Settings. If Beam or the laptop crashes while presenting, Beam
+restores your display the next time it starts.
+
+## Privacy
+
+Beam has no telemetry and never asks for admin rights. Its only network request asks GitHub once a
+day for the latest release number. Switch off *Tell me when a new version is available* in Settings
+and Beam stays offline. Nothing is ever downloaded or installed by itself. Exported diagnostics
+leave out your computer and user name. Details: [SECURITY.md](SECURITY.md).
+
+## Command line
 
 ```text
 beam status [--json]                 Current topology + the running tray's live `session` block (via status.json)
@@ -219,7 +165,20 @@ That split also means the pure engine can be donated to PowerToys as-is
 [ADR-0014](docs/04-adr/ADR-0014-application-layer-and-ports.md), and
 [docs/05-delivery/upstream-plan.md](docs/05-delivery/upstream-plan.md)).
 
-## Project layout
+## Development
+
+You need the [.NET 11 SDK](https://dot.net) (version pinned in `global.json`) and Windows. No
+projector is required to run the tests.
+
+```powershell
+git clone https://github.com/patbaumgartner/beam-windows.git
+cd beam-windows
+dotnet build Beam.sln
+dotnet test Beam.sln
+.\installer\build.ps1   # optional: builds the installer, needs Inno Setup 6
+```
+
+### Project layout
 
 | Path | Purpose |
 |---|---|
@@ -233,22 +192,9 @@ That split also means the pure engine can be donated to PowerToys as-is
 | [`spikes/`](spikes) | Numbered proof-of-concept spikes (S1–S7) |
 | [`docs/`](docs) | Vision, research, use cases, arc42, ADRs, delivery and development notes |
 
-## Building the installer locally
+### Quality gates
 
-Requires [Inno Setup 6](https://jrsoftware.org/isinfo.php) (or `winget install
-JRSoftware.InnoSetup`).
-
-```powershell
-.\installer\build.ps1                 # publish + compile to .\artifacts
-.\installer\build.ps1 -Version 0.3.2  # tag a different version
-```
-
-CI builds a snapshot installer on every push to `main` and a release installer for every
-`v*` tag — no local tooling needed.
-
-## Quality gates
-
-Every pull request runs the same gates locally and in CI:
+Every pull request must pass these in CI, and you can run them locally:
 
 | Gate | Command | Bar |
 |---|---|---|
@@ -264,18 +210,10 @@ Windows and Tray coverage is reported for visibility but not gated: those assemb
 thin OS adapters whose meaningful paths need a real graphics stack and are verified manually
 against the hardware matrix in [test-strategy.md](docs/05-delivery/test-strategy.md).
 
-## Roadmap & status
-
-Phase 0–5 milestones are tracked in [docs/05-delivery/roadmap.md](docs/05-delivery/roadmap.md).
-Current status: **0.3.2 shipped 2026-11-27** (production-safety patch on 0.3.1) — builds on 0.2.0 "Presenter Edition" with
-Mirror/Extend projector-screen selection, simulated presentation mode for manual apply without
-a projector, self-contained installer and portable distributions, a real `beam` command, and
-broad reliability hardening. `Win+P` remains reserved for Windows (the default is `Win+Alt+P`).
-Releases (installer + portable zip + SHA256SUMS) are published from GitHub Actions, unsigned by
-decision (ADR-0016) — see [CHANGELOG.md](CHANGELOG.md) §0.3.2 (1017 tests, 0 failed).
-Hardware verification runs are tracked in
-[docs/05-delivery/hardware-matrix.md](docs/05-delivery/hardware-matrix.md). The long-term
-goal remains donating the engine to [PowerToys PowerDisplay](docs/01-research/powertoys-landscape.md).
+See [testing.md](docs/06-development/testing.md), [architecture.md](docs/06-development/architecture.md)
+and [releasing.md](docs/06-development/releasing.md) for more. What changed in each version is in the
+[changelog](CHANGELOG.md), plans are in the [roadmap](docs/05-delivery/roadmap.md), and real-display
+test results are in the [hardware matrix](docs/05-delivery/hardware-matrix.md).
 
 ## Contributing
 

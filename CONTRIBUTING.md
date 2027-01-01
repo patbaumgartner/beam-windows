@@ -1,7 +1,7 @@
 # Contributing to Beam
 
 Thanks for wanting to contribute! Beam is a small tray app that takes the pain out of
-presenting on a 16:9 projector from a laptop that wants to render in its own shape.
+presenting on a projector from a laptop that wants to render in its own shape.
 
 ## Ground rules
 
@@ -34,9 +34,9 @@ The repository uses [arc42](docs/03-arc42) documentation and records decisions a
 | `src/Beam.Core` | Pure domain + ports + logging abstraction (net11.0, no Windows) |
 | `src/Beam.App`  | UI-free application layer: session, presentation sequence, journal, file logging (net11.0, no Windows) |
 | `src/Beam.Windows` | Thin Win32/WinRT adapters that implement the Core ports (net11.0-windows) |
-| `src/Beam.Tray` | WinForms tray composition root (`Beam.exe`) |
+| `src/Beam.Tray` | Composition root: WinForms tray and WPF windows (`Beam.exe`) |
 | `src/Beam.Cli`  | CLI composition root (`Beam.Cli.exe`, invoked as `beam`) |
-| `tests/` | Six xUnit projects: Core, App, Windows, Tray, CLI, Architecture (519 tests) |
+| `tests/` | Six xUnit projects: Core, App, Windows, Tray, CLI, Architecture |
 | `eng/` | `coverage.ps1` (report + gate) and `check-links.ps1` (Markdown link check) |
 | `spikes/` | Numbered proof-of-concept spikes (S1–S7), incl. `S7.BugRepro` cursor bug proof |
 | `docs/` | Vision, research, use cases, arc42, ADRs, delivery and development notes |
@@ -45,8 +45,9 @@ The repository uses [arc42](docs/03-arc42) documentation and records decisions a
 
 Beam fires when the current topology is duplicate (`DisplayTopologyId.Clone`) **and** an
 external display's signal differs in aspect from the shared desktop. It then removes the
-bars by switching the shared source to the best supported 16:9 mode, applies a readable
-DPI, and turns Night Light off — restoring everything on disconnect.
+bars by switching the shared source to the best supported mode in the projector's shape, applies
+a readable DPI, and turns Night Light off — restoring everything on disconnect. Displays with
+**Present on connect** ticked also start it when Windows extends the desktop.
 
 Do not weaken the trigger to "any clone with a mismatch heuristic": on Windows 11 the
 topology id is the canonical signal. `CurrentTopologyId == 0` falls back to a heuristic
