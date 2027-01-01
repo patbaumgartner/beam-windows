@@ -34,11 +34,13 @@ job — detect → fix → roll back. That gap is why Beam exists (full rational
 
 ## Features
 
-- 🖥️ **Automatic trigger** — watches displays, and the moment an external 16:9 panel is
+- 🖥️ **Automatic trigger** — watches displays, and the moment an external display is
   mirrored with an aspect mismatch, Beam goes to work.
-- 📐 **Best-fit 16:9** — picks the highest supported 16:9 mode the shared source actually
-  supports (60 Hz preferred, 30 Hz fallback), with the projector's **native 16:9 mode
-  ranked first** (switchable in Settings) instead of hard-coding a resolution.
+- 🔌 **Present on connect** — opt in per display under *Settings → Devices*, and Beam starts
+  presenting as soon as that projector is plugged in, even if Windows extended the desktop.
+- 📐 **Matches the projector's shape** — picks the best mode the shared source supports in
+  the projector's own aspect ratio (16:9 for most, 16:10 for WUXGA, 4:3 for older ones), 60 Hz
+  preferred, with the projector's **native resolution ranked first** (switchable in Settings).
 - 🖥️➡️🖥️ **Mirror or Extend — your choice** — the *Projector screen* setting (persisted in
   `settings.json`, default **Mirror**) decides what Beam does when it applies presentation
   mode: mirror the laptop onto the projector with a shared 16:9 source, or **extend** onto
@@ -54,9 +56,9 @@ job — detect → fix → roll back. That gap is why Beam exists (full rational
   notification toasts (Do Not Disturb), switch audio to the projector's HDMI output. Each
   is switchable in Settings, and a failing extra never breaks the fix.
 - 🎛️ **Settings window** — enable/hotkey, pause preset (15 min / 1 h / indefinite),
-  projector-mode policy (projector screen Mirror/Extend, prefer native 16:9, fixed DPI
+  projector-mode policy (projector screen Mirror/Extend, prefer native resolution, fixed DPI
   target, Night Light, restore on disconnect), extras, a known-devices table (auto-apply /
-  ignore / forget), and advanced options (export settings, open log folder, safe-mode
+  present on connect / forget), and advanced options (export settings, open log folder, safe-mode
   indicator + reset). The **hotkey defaults to Win+Alt+P**; `Win+P` is rejected in any
   spelling because it belongs to Windows' own projector flyout and is never registered by
   Beam.
@@ -76,7 +78,7 @@ job — detect → fix → roll back. That gap is why Beam exists (full rational
   `beam dpi`, `beam nightlight` with `--json` and documented exit codes — for scripts and
   power users.
 - 🔒 **No admin** — per-user install and runtime; never elevates.
-- 🧪 **Tested** — 1017 xUnit tests, with the application layer driven entirely through
+- 🧪 **Tested** — over 1000 xUnit tests, with the application layer driven entirely through
   fake ports. Core is at ~91% line coverage and App at ~94%; see
   [test-strategy.md](docs/05-delivery/test-strategy.md) and
   [docs/06-development/testing.md](docs/06-development/testing.md).
@@ -90,7 +92,7 @@ Download the latest installer from the
 Beam is not code-signed (see [ADR-0016](docs/04-adr/ADR-0016-distribution.md)), so
 Windows SmartScreen may show an "unknown publisher" warning — that's expected; each
 release also ships `SHA256SUMS.txt` to verify the download.
-Tick **Launch Beam at sign-in** when prompted. That's it — Beam lives in the tray.
+Keep **Launch Beam at sign-in** ticked. That's it — Beam lives in the tray.
 The installer and portable ZIP are **self-contained**: no .NET runtime or SDK installation is
 required on the machine where Beam runs. Each package includes the MIT license, third-party
 attribution, and a `SHA256SUMS.txt` file for integrity verification.
@@ -169,7 +171,7 @@ beam restore
    on Windows 11 (see [UC-07](docs/02-use-cases/UC-07-restore-on-disconnect.md)).
 2. **Fix** — `DisplayModeController` enters the topology chosen by the *Projector screen*
    setting (clone/mirror by default, extend via `SDC_TOPOLOGY_EXTEND` when set to Extend),
-   then scans `EnumDisplaySettingsEx` for the best supported 16:9 mode. `DpiController`
+   then scans `EnumDisplaySettingsEx` for the best mode in the projector's shape. `DpiController`
    reads and sets the source's DPI scale (`DisplayConfigGetDeviceInfo(-3/-4)`).
 3. **Night Light** — `NightLightController` writes the user's CloudStore state blob for the
    real Settings toggle, and re-reads it to verify.
@@ -238,7 +240,7 @@ Every pull request runs the same gates locally and in CI:
 |---|---|---|
 | Build | `dotnet build Beam.sln -c Release` | zero warnings (warnings are errors) |
 | Formatting | `dotnet format Beam.sln --verify-no-changes` | clean |
-| Tests | `dotnet test Beam.sln -c Release` | 1017 pass, no hardware required |
+| Tests | `dotnet test Beam.sln -c Release` | all pass, no hardware required |
 | Architecture | `Beam.Architecture.Tests` | project-reference rules and no UI/P/Invoke in portable layers |
 | Coverage | `pwsh eng/coverage.ps1 -NoTest -Enforce` | Core ≥ 85%, App ≥ 80%, CLI ≥ 75% |
 | Mutation | `pwsh eng/mutation-test.ps1 -MaxMutants 50` | zero surviving mutants; broken/missing baselines fail closed |

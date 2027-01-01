@@ -4,6 +4,12 @@
 **Date:** 2026-11-14
 **Related:** B2 (presenter-edition plan Phase B), C1 settings window, UC-03 (apply 16:9), ADR-0004 (resolution API), `DisplayModeController.Rank16x9`, `DisplayModeControllerPropertyTests`
 
+> **Amended 2027-01-01:** candidates must match the projector's own shape
+> (`PresentationAspect`), not always 16:9. Forcing 16:9 onto a 16:10 (WUXGA) or 4:3
+> projector created the very bars Beam removes. 16:9 remains the fallback when the native
+> mode is unknown or nothing matches. The ranking below is unchanged; the method is now
+> `DisplayModeController.RankModes`.
+
 ## Context
 
 In duplicate (clone) mode Windows forces one shared source resolution on every display.

@@ -47,7 +47,7 @@ public interface IDisplayModeController
 
     /// <summary>
     /// Enters clone/duplicate mode and switches the shared source to the best supported
-    /// 16:9 mode.
+    /// mode with the projector's shape (<see cref="PresentationAspect"/>; usually 16:9).
     /// </summary>
     /// <param name="preferNative">
     /// C1/B2: when true, the projector's EDID-native 16:9 mode is ranked first; when false,
@@ -58,8 +58,8 @@ public interface IDisplayModeController
 
     /// <summary>
     /// Enters extend mode (the projector becomes a second screen with its own source)
-    /// and switches that external source to the best supported 16:9 mode, so the
-    /// projector shows a clean 16:9 desktop of its own.
+    /// and switches that external source to the best supported mode with the projector's
+    /// shape (<see cref="PresentationAspect"/>; usually 16:9).
     /// </summary>
     /// <param name="preferNative">
     /// C1/B2: when true, the projector's EDID-native 16:9 mode is ranked first; when false,

@@ -29,6 +29,12 @@ if display.aspect != internal.aspect (tolerance 2%)            -> PRESENTATION
 else                                                            -> ignore
 ```
 
+**Present on connect (opt-in per display):** when a display has this setting, connecting it
+triggers presentation even in extend mode with no mismatch. It is off by default because
+Beam cannot tell a projector from a desk monitor.
+
+**After an undo:** automatic apply leaves that display alone until it is disconnected.
+
 Examples:
 - 16:10 laptop + 16:9 projector/TV -> **presentation** (the black-bar case).
 - 16:9 laptop + 16:9 projector -> same aspect: no mode change needed; Night Light only
@@ -80,8 +86,8 @@ projector verdict. This is for users who do not want Beam to act on hotel TVs. I
 - Projector reports 16:9 native but is currently at 4:3 (user setting) -> use native
   aspect for the decision, current mode for the plan.
 - Laptop panel is 3:2 (Surface) -> same logic.
-- Ultra-wide external (21:9) -> presentation; 16:9 target may letterbox the external,
-  which is acceptable and explainable; policy can pin a different mode.
+- Ultra-wide external (21:9) -> presentation in the external's own shape when a mode exists,
+  otherwise 16:9.
 - Two externals, one 16:9 and one 16:10 -> only the 16:9 one is a presentation target.
 
 ## Data recorded

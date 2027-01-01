@@ -8,6 +8,31 @@ Current version is **0.3.2** (per `Directory.Build.props` default).
 
 ## [Unreleased]
 
+### Added
+- **Present on connect.** Opt in per display under *Settings → Devices*: Beam starts presenting
+  as soon as that projector is plugged in, even when Windows extends the desktop.
+- `beam.log` lines carry the date, and unhandled exceptions are logged instead of vanishing.
+
+### Changed
+- **Beam matches the projector's shape.** 16:10 (WUXGA) and 4:3 projectors get a mode in their own
+  aspect ratio instead of a forced 16:9 that added black bars. 16:9 projectors behave as before.
+- The installer ticks *Launch Beam at sign-in* by default. Upgrades keep the earlier choice.
+- Uninstall asks for a running Beam to be closed first, so it can restore the display.
+- The wording of the `beam apply --dry-run` plan no longer promises 16:9.
+
+### Fixed
+- **Do Not Disturb really silences notifications.** Beam wrote a registry value that a running
+  Windows session ignores, and usually skipped even that. It now switches the real setting.
+- **A projector connected at the wrong moment is no longer missed.** Display changes within three
+  seconds of Beam's own changes were dropped; they are now checked again once things settle.
+- After an undo, Beam leaves that display alone until it is disconnected.
+- A manual presentation is restored on disconnect even while Beam is disabled.
+- Audio follows to the projector for apps that use the Console role, not only Multimedia.
+- A typed DPI target such as 137% snaps to a scale Windows accepts instead of failing.
+- Typing works in the settings window, and Settings and Diagnostics open only once each.
+- The tray menu shows the real Night Light state and follows changes made in Settings.
+- Detection latency in the monitor measures detection, and its history no longer grows forever.
+
 ## [0.3.2] — 2026-11-27
 
 ### Verified
