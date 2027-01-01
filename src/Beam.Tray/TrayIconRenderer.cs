@@ -28,8 +28,7 @@ internal static class TrayIconRenderer
     };
 
     /// <summary>
-    /// The Beam brand mark — the "high beam" headlight icon by I Create Stuff from
-    /// The Noun Project (CC BY 3.0; see assets/ATTRIBUTION.md) — pre-coloured by
+    /// The Beam brand mark — the dashboard "high beam" symbol — pre-coloured by
     /// installer/generate-icon.ps1 from the vector source Assets/high-beam.svg:
     /// Pantone 638C (#00AED8) fill over a deep #0080B4 halo. Loaded once from the
     /// embedded resources.
