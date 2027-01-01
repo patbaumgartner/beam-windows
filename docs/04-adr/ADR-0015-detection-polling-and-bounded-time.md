@@ -52,6 +52,11 @@ ADR records why the shipped code differs and that the difference is accepted.
 ADR-0007 is **not** changed to match — the event-driven path is deferred, not
 removed.
 
+**Amended 2027-01-01 (cost of polling).** A full capture takes about 9 ms, so four a second
+kept a tray app at several percent of a core all day. `ChangeGatedCapture` now compares the raw
+`QueryDisplayConfig` arrays (about 0.3 ms) on each poll and runs the full capture only when they
+change, or every 2 s to notice DPI-only changes. Connect detection is as fast as before.
+
 ## Rationale
 
 - Simplicity: one capture cadence, no event-burst coalescing, no reconcile

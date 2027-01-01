@@ -30,6 +30,9 @@ Current version is **0.3.2** (per `Directory.Build.props` default).
 - Audio follows to the projector for apps that use the Console role, not only Multimedia.
 - A typed DPI target such as 137% snaps to a scale Windows accepts instead of failing.
 - Typing works in the settings window, and Settings and Diagnostics open only once each.
+- **Far less CPU while idle.** Beam read every display detail four times a second; it now does a
+  cheap check first and reads the details only when something changed.
+- Beam's hidden helper window no longer appears in Alt+Tab.
 - The tray menu shows the real Night Light state and follows changes made in Settings.
 - Detection latency in the monitor measures detection, and its history no longer grows forever.
 

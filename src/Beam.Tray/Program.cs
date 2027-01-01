@@ -69,6 +69,19 @@ internal sealed class TrayApplicationContext : ApplicationContext
             Text = "Beam hidden host";
         }
 
+        /// <summary>A tool window that never takes focus stays out of Alt+Tab and Task View.</summary>
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                const int toolWindow = 0x00000080;
+                const int noActivate = 0x08000000;
+                CreateParams p = base.CreateParams;
+                p.ExStyle |= toolWindow | noActivate;
+                return p;
+            }
+        }
+
         protected override void WndProc(ref Message m)
         {
             if (_taskbarCreatedMsg != 0 && m.Msg == _taskbarCreatedMsg)
@@ -185,7 +198,7 @@ internal static class Program
         Action<string> log = msg => Log.Info(msg, "Tray");
 
         using var monitor = new DisplayMonitor(
-            DisplayInventory.Capture,
+            new ChangeGatedCapture().Capture,
             TimeSpan.FromMilliseconds(250));
 
         // B4: persisted settings (%LOCALAPPDATA%\Beam\settings.json). A corrupt file is set
