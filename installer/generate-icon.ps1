@@ -1,6 +1,5 @@
 ﻿# Regenerates every raster Beam icon from the single vector source of truth,
-# src/Beam.Tray/Assets/high-beam.svg ("high beam" by I Create Stuff, The Noun
-# Project, CC BY 3.0 — see ..\assets\ATTRIBUTION.md). The SVG already carries the
+# src/Beam.Tray/Assets/high-beam.svg. The SVG already carries the
 # brand colours (Pantone 638C #00AED8 fill, deep #0080B4 halo), so no tinting here.
 #
 # Outputs:

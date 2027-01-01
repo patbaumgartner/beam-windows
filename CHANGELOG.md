@@ -16,6 +16,8 @@ Current version is **0.3.2** (per `Directory.Build.props` default).
 ### Changed
 - **Beam matches the projector's shape.** 16:10 (WUXGA) and 4:3 projectors get a mode in their own
   aspect ratio instead of a forced 16:9 that added black bars. 16:9 projectors behave as before.
+- **New icon.** A proper high-beam symbol with a D-shaped headlamp and an even outline replaces
+  the ring whose edge did not line up. It is original artwork, drawn to stay clear at 16 px.
 - The installer ticks *Launch Beam at sign-in* by default. Upgrades keep the earlier choice.
 - Uninstall asks for a running Beam to be closed first, so it can restore the display.
 - The wording of the `beam apply --dry-run` plan no longer promises 16:9.
