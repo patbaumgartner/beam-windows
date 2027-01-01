@@ -211,9 +211,9 @@ try {
     $settings = Start-Probe '--settings' 'Beam settings'
     $window = $settings.Window
     $edits = Get-Edits $window
-    Assert-True ($edits.Count -ge 2) 'Settings editors are missing.'
+    Assert-True ($edits.Count -ge 1) 'Settings editors are missing.'
     Set-EditValue $edits[0] 'Win+P'
-    $edits[1].SetFocus()
+    (Find-NamedControl $window 'Enable Beam' 'CheckBox').SetFocus()
     Wait-Setting 'Hotkey' 'Win+Alt+P'
     Set-EditValue $edits[0] 'Win+Alt+F9'
     @(Get-Controls $window 'ComboBox')[0].SetFocus()
