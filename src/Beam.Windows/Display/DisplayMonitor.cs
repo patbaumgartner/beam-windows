@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Beam.Core.Diagnostics;
 using Beam.Core.Display;
 using Beam.Core.Ports;
 using Beam.Core.Stats;
@@ -11,20 +12,25 @@ namespace Beam.Windows.Display;
 /// inventory; tests inject a scripted capture to measure detection latency.
 /// </summary>
 /// <remarks>
-/// The detection-latency samples are exposed via <see cref="Latency"/> as a running p95 —
-/// the S5 acceptance bar is p95 ≤ 1.5s. Worst-case latency is one poll interval plus the
-/// cost of a capture, so a 250 ms cadence comfortably clears that bar for a tray app.
+/// <see cref="Latency"/> summarises the most recent changes. Each sample is the time since
+/// the previous unchanged capture started, i.e. the longest the change can have gone
+/// unnoticed. The S5 acceptance bar is p95 ≤ 1.5s; worst case is one poll interval plus the
+/// cost of two captures, so a 250 ms cadence comfortably clears it.
 /// </remarks>
 public sealed class DisplayMonitor : IDisplayChangeSource, IDisposable
 {
     private readonly Func<ConnectionSnapshot> _capture;
     private readonly TimeSpan _pollInterval;
-    private readonly List<double> _latencySamplesMs = new();
+    /// <summary>Latency samples kept; the tray runs for weeks, so this must be bounded.</summary>
+    public const int MaxLatencySamples = 100;
+
+    private readonly Queue<double> _latencySamplesMs = new();
     private readonly object _sync = new();
     private readonly CancellationTokenSource _cts = new();
 
     private ConnectionSnapshot? _last;
-    private long _lastChangeTimestamp;
+    private long _lastCaptureStart;
+    private int _consecutiveFailures;
     private Task? _loop;
     private bool _disposed;
     private LatencySummary _latency = new(0, null, 0, null);
@@ -56,20 +62,20 @@ public sealed class DisplayMonitor : IDisplayChangeSource, IDisposable
                 return;
             }
 
-            var sw = Stopwatch.StartNew();
+            _lastCaptureStart = Stopwatch.GetTimestamp();
             try
             {
                 _last = _capture();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // A transient capture failure at startup (display config in flux, driver
                 // hiccup, dock re-enumerating) must not kill the monitor: start with no
                 // baseline and let the loop establish one on the first successful poll.
                 _last = null;
+                ReportCaptureFailure(ex);
             }
 
-            _lastChangeTimestamp = sw.ElapsedTicks;
             Current = _last;
 
             _loop = Task.Run(() => LoopAsync(_cts.Token));
@@ -78,7 +84,6 @@ public sealed class DisplayMonitor : IDisplayChangeSource, IDisposable
 
     private async Task LoopAsync(CancellationToken ct)
     {
-        var sw = Stopwatch.StartNew();
         while (!ct.IsCancellationRequested)
         {
             try
@@ -94,7 +99,21 @@ public sealed class DisplayMonitor : IDisplayChangeSource, IDisposable
                 Action<LatencySummary>? onLatency;
                 lock (_sync)
                 {
-                    current = _capture();
+                    long previousCaptureStart = _lastCaptureStart;
+                    long captureStart = Stopwatch.GetTimestamp();
+                    try
+                    {
+                        current = _capture();
+                    }
+                    catch (Exception ex)
+                    {
+                        // A transient capture failure must not kill the monitor; keep polling.
+                        ReportCaptureFailure(ex);
+                        continue;
+                    }
+
+                    _lastCaptureStart = captureStart;
+                    ReportCaptureSuccess();
                     if (_last is null)
                     {
                         // If Start's first capture failed, the first successful poll is
@@ -110,11 +129,13 @@ public sealed class DisplayMonitor : IDisplayChangeSource, IDisposable
                         continue;
                     }
 
-                    long nowTicks = sw.ElapsedTicks;
-                    double ms = (nowTicks - _lastChangeTimestamp) * 1000.0 / Stopwatch.Frequency;
-                    _latencySamplesMs.Add(ms);
+                    if (_latencySamplesMs.Count == MaxLatencySamples)
+                    {
+                        _latencySamplesMs.Dequeue();
+                    }
+
+                    _latencySamplesMs.Enqueue(Stopwatch.GetElapsedTime(previousCaptureStart).TotalMilliseconds);
                     _latency = LatencySummary.Of(_latencySamplesMs);
-                    _lastChangeTimestamp = nowTicks;
 
                     previous = Current;
                     _last = current;
@@ -138,10 +159,29 @@ public sealed class DisplayMonitor : IDisplayChangeSource, IDisposable
             {
                 break;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // A transient capture failure must not kill the monitor; keep polling.
+                // A throwing subscriber must not kill the monitor either.
+                Log.Exception(ex, "Monitor", ("operation", "changed-callback"));
             }
+        }
+    }
+
+    /// <summary>Logs the first failure of a streak only: at four polls a second, more is noise.</summary>
+    private void ReportCaptureFailure(Exception ex)
+    {
+        if (++_consecutiveFailures == 1)
+        {
+            Log.Warn("Display capture failed — retrying on every poll", "Monitor", ("error", ex.Message));
+        }
+    }
+
+    private void ReportCaptureSuccess()
+    {
+        if (_consecutiveFailures > 0)
+        {
+            Log.Info("Display capture recovered", "Monitor", ("failedPolls", _consecutiveFailures));
+            _consecutiveFailures = 0;
         }
     }
 
