@@ -1,43 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" font-family="Segoe UI, sans-serif">
-  <rect width="760" height="380" fill="#ffffff"/>
-  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2933">What Beam fixes</text>
-
-  <!-- BEFORE: mirrored 16:10 desktop onto 16:9 projector -->
-  <g>
-    <text x="195" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#c92a2a">Before — black bars on the projector</text>
-    <rect x="55" y="80" width="280" height="158" fill="#10131a"/>
-    <!-- a 16:10 picture is narrower than a 16:9 screen, so the bars are left and right -->
-    <rect x="68.6" y="80" width="252.8" height="158" fill="#27418c"/>
-    <rect x="75" y="105" width="110" height="10" rx="2" fill="#ffffff" opacity="0.85"/>
-    <rect x="75" y="125" width="180" height="8" rx="2" fill="#ffffff" opacity="0.45"/>
-    <rect x="75" y="143" width="150" height="8" rx="2" fill="#ffffff" opacity="0.45"/>
-    <rect x="75" y="161" width="170" height="8" rx="2" fill="#ffffff" opacity="0.45"/>
-    <!-- bars annotation -->
-    <line x1="328" y1="160" x2="348" y2="160" stroke="#c92a2a"/>
-    <text x="352" y="163" font-size="10" fill="#c92a2a">bar</text>
-    <text x="195" y="258" text-anchor="middle" font-size="11" fill="#5b6b7a">laptop 16:10 desktop mirrored to a 16:9 projector — Windows adds black bars</text>
-  </g>
-
-  <!-- AFTER: shared 16:9 source -->
-  <g>
-    <text x="565" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#2f9e44">After — full-screen, readable scale</text>
-    <rect x="425" y="80" width="280" height="158" fill="#10131a"/>
-    <rect x="425" y="80" width="280" height="158" fill="#27418c"/>
-    <rect x="445" y="100" width="120" height="10" rx="2" fill="#ffffff" opacity="0.9"/>
-    <rect x="445" y="122" width="200" height="8" rx="2" fill="#ffffff" opacity="0.5"/>
-    <rect x="445" y="140" width="170" height="8" rx="2" fill="#ffffff" opacity="0.5"/>
-    <rect x="445" y="158" width="190" height="8" rx="2" fill="#ffffff" opacity="0.5"/>
-    <rect x="445" y="176" width="150" height="8" rx="2" fill="#ffffff" opacity="0.5"/>
-    <text x="565" y="258" text-anchor="middle" font-size="11" fill="#5b6b7a">shared source set to 16:9, DPI planned so the desktop stays readable</text>
-  </g>
-
-  <!-- Flow strip -->
-  <g font-size="11" fill="#1f2933">
-    <rect x="55" y="300" width="650" height="46" rx="8" fill="#f5f7fa" stroke="#d7dde3"/>
-    <text x="75" y="328">plug in projector</text>
-    <text x="200" y="328">→</text>
-    <text x="225" y="328">Beam detects mirrored aspect mismatch</text>
-    <text x="470" y="328">→</text>
-    <text x="495" y="328">Night Light off · clone 16:9 · DPI planned</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img" aria-labelledby="t d">
+  <title id="t">What Beam fixes</title>
+  <desc id="d">Without Beam, a mirrored 16:10 laptop has black bars left and right, tiny text and an orange Night Light tint on a 16:9 projector. With Beam the picture fills the screen, is easy to read and has true colours. Unplugging puts the laptop back as it was.</desc>
+  <style>
+    svg { --bg:#ffffff; --edge:#d9e0e7; --ink:#1b2733; --soft:#566575; --panel:#f4f7fa; --line:#7b8a99;
+          --cyan:#00aed8; --cyan-bg:#e3f6fb; --cyan-ink:#006a92; --warm:#d98a1f; --warm-bg:#fdf1de; --warm-ink:#8a5200;
+          --calm:#8795a3; --calm-bg:#eef2f5; --good:#2c9a5b; --good-bg:#e5f6ec; --good-ink:#1c6b3e; --bad:#d64545; --bad-bg:#fdeaea; --bad-ink:#a32626; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg:#151b23; --edge:#303a46; --ink:#edf2f7; --soft:#a3b1bf; --panel:#1d2630; --line:#8494a4;
+            --cyan-bg:#0c3442; --cyan-ink:#7fdcf3; --warm-bg:#3d2b10; --warm-ink:#f6c77f;
+            --calm-bg:#28323d; --good-bg:#12351f; --good-ink:#8fdcaa; --bad-bg:#421d1f; --bad-ink:#ffaaaa; } }
+    text { font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; fill:var(--ink); }
+    .b { font-weight:600; } .m { text-anchor:middle; } .s { fill:var(--soft); }
+    .flow { fill:none; stroke:var(--line); stroke-width:1.75; marker-end:url(#tip); }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9 z" style="fill:var(--line)"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="759" height="379" rx="12" style="fill:var(--bg);stroke:var(--edge)"/>
+  <g transform="translate(34 33)"><circle r="10" style="fill:var(--bad)"/><path d="M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="52" y="38.5" font-size="17" class="b">Without Beam</text>
+  <g transform="translate(402 33)"><circle r="10" style="fill:var(--good)"/><path d="M-4 .5 L-1 3.5 L4.5 -3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="420" y="38.5" font-size="17" class="b">With Beam</text>
+  <rect x="24" y="58" width="344" height="193.5" rx="5" fill="#0a0d11"/>
+  <rect x="41.2" y="58" width="309.6" height="193.5" fill="#ffdca6"/>
+  <rect x="41.2" y="58" width="309.6" height="6" fill="#c98a3a"/>
+  <text x="60" y="88" font-size="10" class="b" style="fill:#5a3a10">Quarterly results</text>
+  <rect x="60" y="100" width="92" height="3" rx="1.5" fill="#a8783a"/>
+  <rect x="60" y="109" width="78" height="3" rx="1.5" fill="#a8783a"/>
+  <rect x="60" y="118" width="86" height="3" rx="1.5" fill="#a8783a"/>
+  <rect x="60" y="127" width="64" height="3" rx="1.5" fill="#a8783a"/>
+  <rect x="208" y="134" width="12" height="16" rx="1.5" fill="#c98a3a"/>
+  <rect x="226" y="126" width="12" height="24" rx="1.5" fill="#c98a3a"/>
+  <rect x="244" y="130" width="12" height="20" rx="1.5" fill="#c98a3a"/>
+  <rect x="262" y="117" width="12" height="33" rx="1.5" fill="#c98a3a"/>
+  <rect x="280" y="108" width="12" height="42" rx="1.5" fill="#9a5f14"/>
+  <rect x="204" y="151" width="94" height="1" fill="#a8783a"/>
+  <path d="M32.5 128 V182 M359.5 128 V182" stroke="#ff8585" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <clipPath id="r"><rect x="392" y="58" width="344" height="193.5" rx="5"/></clipPath>
+  <g clip-path="url(#r)"><rect x="392" y="58" width="344" height="193.5" fill="#ffffff"/><rect x="392" y="58" width="344" height="9" fill="#00aed8"/></g>
+  <rect x="392" y="58" width="344" height="193.5" rx="5" style="fill:none;stroke:var(--edge)"/>
+  <text x="414" y="108" font-size="22" class="b" style="fill:#12202c">Quarterly results</text>
+  <circle cx="419" cy="137" r="3.5" fill="#00aed8"/><rect x="432" y="133.5" width="128" height="7" rx="3.5" fill="#5f7285"/>
+  <circle cx="419" cy="161" r="3.5" fill="#00aed8"/><rect x="432" y="157.5" width="108" height="7" rx="3.5" fill="#5f7285"/>
+  <circle cx="419" cy="185" r="3.5" fill="#00aed8"/><rect x="432" y="181.5" width="120" height="7" rx="3.5" fill="#5f7285"/>
+  <circle cx="419" cy="209" r="3.5" fill="#00aed8"/><rect x="432" y="205.5" width="90" height="7" rx="3.5" fill="#5f7285"/>
+  <rect x="590" y="192" width="18" height="30" rx="1.5" fill="#8fdcef"/>
+  <rect x="615" y="176" width="18" height="46" rx="1.5" fill="#8fdcef"/>
+  <rect x="640" y="184" width="18" height="38" rx="1.5" fill="#8fdcef"/>
+  <rect x="665" y="158" width="18" height="64" rx="1.5" fill="#8fdcef"/>
+  <rect x="690" y="138" width="18" height="84" rx="1.5" fill="#00aed8"/>
+  <rect x="584" y="223" width="130" height="2" rx="1" fill="#9fb0bf"/>
+  <rect x="24" y="266" width="108" height="28" rx="14" style="fill:var(--bad-bg)"/>
+  <text x="78.0" y="284.5" font-size="12.5" class="m b" style="fill:var(--bad-ink)">Black bars</text>
+  <rect x="142" y="266" width="108" height="28" rx="14" style="fill:var(--bad-bg)"/>
+  <text x="196.0" y="284.5" font-size="12.5" class="m b" style="fill:var(--bad-ink)">Tiny text</text>
+  <rect x="260" y="266" width="108" height="28" rx="14" style="fill:var(--bad-bg)"/>
+  <text x="314.0" y="284.5" font-size="12.5" class="m b" style="fill:var(--bad-ink)">Orange tint</text>
+  <rect x="392" y="266" width="108" height="28" rx="14" style="fill:var(--good-bg)"/>
+  <text x="446.0" y="284.5" font-size="12.5" class="m b" style="fill:var(--good-ink)">Full screen</text>
+  <rect x="510" y="266" width="108" height="28" rx="14" style="fill:var(--good-bg)"/>
+  <text x="564.0" y="284.5" font-size="12.5" class="m b" style="fill:var(--good-ink)">Easy to read</text>
+  <rect x="628" y="266" width="108" height="28" rx="14" style="fill:var(--good-bg)"/>
+  <text x="682.0" y="284.5" font-size="12.5" class="m b" style="fill:var(--good-ink)">True colours</text>
+  <rect x="24" y="314" width="712" height="46" rx="10" style="fill:var(--panel)"/>
+  <text x="78" y="342" font-size="13.5" class="m b">Plug in</text>
+  <text x="274" y="342" font-size="13.5" class="m b">Beam fixes the picture</text>
+  <text x="470" y="342" font-size="13.5" class="m b">Unplug</text>
+  <text x="647" y="342" font-size="13.5" class="m b">Laptop is as before</text>
+  <path class="flow" d="M112 337.5 H182"/>
+  <path class="flow" d="M363 337.5 H433"/>
+  <path class="flow" d="M505 337.5 H571"/>
 </svg>
