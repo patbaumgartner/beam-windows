@@ -65,11 +65,12 @@ job — detect → fix → roll back. That gap is why Beam exists (full rational
 - 🧯 **Diagnostics window** — live 200-event timeline, a copyable summary, and a sanitized
   export bundle (no machine/user names) to attach to a bug report, plus re-evaluate-now and
   safe-mode reset.
-- 🖱️ **Responsive tray menu** — rich status header, Pause/Resume plus **Pause for 15 min /
-  1 h**, **Launch at sign-in**, **Settings…**, **Diagnostics…**, *Apply projector mode now*
-  (with the global-hotkey hint; with **no monitor connected it simulates presentation mode**
-  instead of failing — Night Light off, DPI applied, extras on, stays Active until Undo),
-  *Undo projector mode* (one-click revert while presenting), *Open log folder*.
+- 🖱️ **Responsive tray menu** — status header, then *Apply projector mode now* (with the
+  global-hotkey hint; with **no monitor connected it simulates presentation mode** instead of
+  failing — Night Light off, DPI applied, extras on, stays Active until Undo) and *Undo projector
+  mode*. Below that: Pause/Resume plus **Pause for 15 min / 1 h**, **Night Light**, **Ignore this
+  display**, **Launch at sign-in**, **Settings…**, **Diagnostics…** and *Open log folder*.
+  Follows the Windows light or dark theme.
 - 💠 **High-beam icon** — the tray icon and the `Beam.exe` icon are the scalable SVG in
   Pantone 638C over a deep halo, rasterised by `installer/generate-icon.ps1`; rendered
   crisp at any size and readable on light and dark taskbars (see
@@ -116,7 +117,7 @@ The suite runs on any Windows machine with the SDK; no projector is required. Se
 ## Usage
 
 <p>
-  <img src="docs/media/tray-menu.svg" alt="Beam tray icon with context menu while presenting: status line Presenting, Pause Beam, Launch at sign-in (checked), Settings submenu, Apply projector mode now (disabled while a fix is active), Undo projector mode (enabled), Open log folder, Exit Beam" width="380">
+  <img src="docs/media/tray-menu.png" alt="Screenshot of the Beam tray menu while monitoring: status line, Apply projector mode now (Win+Alt+P), Undo projector mode, Pause Beam, Pause for 15 min, Pause for 1 h, Night Light (ticked), Ignore this display, Launch at sign-in, Settings, Diagnostics, Open log folder, Exit Beam" width="380">
 </p>
 
 ### Tray
@@ -124,13 +125,15 @@ The suite runs on any Windows machine with the SDK; no projector is required. Se
 | Menu item | What it does |
 |---|---|
 | **Status** | Rich session header (read-only) |
+| **Apply projector mode now** | Manually run the fix (shows the global-hotkey hint); enabled only while idle. With no external monitor connected it **simulates** presentation mode (Night Light off, DPI applied, extras on) and stays Active until Undo |
+| **Undo projector mode** | One-click revert of an active fix (mode + DPI + Night Light + extras); enabled only while presenting |
 | **Pause / Resume** | Stop / restart reacting to display changes |
 | **Pause for 15 min / 1 h** | Timed pause with automatic resume |
+| **Night Light** | Turn Windows Night Light on or off; the tick shows its real state |
+| **Ignore this display** | Leave a connected display alone from now on |
 | **Launch at sign-in** | Add/remove Beam from Windows startup (HKCU Run key) |
 | **Settings…** | Opens the settings window (general, projector mode, extras, devices, advanced) |
 | **Diagnostics…** | Live event timeline, copy summary, sanitized export bundle, re-evaluate now, reset safe mode |
-| **Apply projector mode now** | Manually run the fix (shows the global-hotkey hint); enabled only while idle. With no external monitor connected it **simulates** presentation mode (Night Light off, DPI applied, extras on) and stays Active until Undo |
-| **Undo projector mode** | One-click revert of an active fix (mode + DPI + Night Light + extras); enabled only while presenting |
 | **Open log folder** | Opens `%LOCALAPPDATA%\Beam` with `beam.log` / `beam-detailed.jsonl` |
 | **Exit Beam** | Quit |
 
