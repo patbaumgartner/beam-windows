@@ -42,6 +42,20 @@ public class PhaseCSettingsWindowTests
         Assert.False(h2.Manager.PreferNativeMode);
     }
 
+    [Theory]
+    [InlineData(137, 125)]
+    [InlineData(140, 150)]
+    [InlineData(1, 100)]
+    [InlineData(9999, 500)]
+    public void DpiTargetPercent_SnapsToAScaleWindowsAccepts(int typed, int expected)
+    {
+        using var h = new PresentationHarness(Topologies.MirroredWithMismatch(), ScaleAt200);
+
+        h.Manager.DpiTargetPercent = typed;
+
+        Assert.Equal(expected, h.Manager.DpiTargetPercent);
+    }
+
     [Fact]
     public void DpiTargetPercent_NegativeIsClampedToAuto()
     {
