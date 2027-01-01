@@ -356,6 +356,9 @@ public sealed class PresentationManager : IDisposable
         FirstRunToastShown = _firstRunToastShown,
     };
 
+    /// <summary>Raised after any setting changed, on whichever thread changed it.</summary>
+    public event Action? SettingsChanged;
+
     /// <summary>B5: raised when the ignore-list changes (the tray rebuilds its submenu from it).</summary>
     public event Action<IReadOnlyCollection<string>>? IgnoredDisplaysChanged;
 
@@ -560,6 +563,24 @@ public sealed class PresentationManager : IDisposable
         _nightLight.SetActive(on);
         return Task.CompletedTask;
     }));
+
+    /// <summary>
+    /// Whether Night Light is on right now; null when it cannot be read. Reads the
+    /// registry, so never call this on the UI thread.
+    /// </summary>
+    public bool? IsNightLightOn()
+    {
+        try
+        {
+            IReadOnlyList<NightLightSnapshot> states = _nightLight.SnapshotAll();
+            return states.Count == 0 ? null : states.Any(s => s.Blob.State.Active);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Night Light state could not be read", "Manual", ("error", ex.Message));
+            return null;
+        }
+    }
 
     /// <summary>B5: exclude a display (by <see cref="DisplayTarget.Identity"/>) from the trigger.</summary>
     public void IgnoreDisplay(string identity)
@@ -1661,6 +1682,12 @@ public sealed class PresentationManager : IDisposable
     /// Never throws — a settings write failure must not affect the fix sequence.
     /// </summary>
     private void PersistSettings()
+    {
+        SaveSettings();
+        SettingsChanged?.Invoke();
+    }
+
+    private void SaveSettings()
     {
         if (_settingsStore is null)
         {

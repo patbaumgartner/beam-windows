@@ -26,6 +26,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         _pm.KnownDevicesChanged += OnKnownDevicesChanged;
         _pm.IgnoredDisplaysChanged += OnIgnoredDisplaysChanged;
         _pm.SafeModeChanged += OnSafeModeChanged;
+        _pm.SettingsChanged += OnSettingsChanged;
     }
 
     private void OnKnownDevicesChanged(IReadOnlyList<DeviceProfile> _) => Raise(nameof(Devices));
@@ -38,11 +39,24 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         Raise(nameof(SafeModeVisibility));
     }
 
+    /// <summary>
+    /// The tray menu can flip these while the window is open. Text fields are left out on
+    /// purpose: refreshing them would discard what the user is typing.
+    /// </summary>
+    private void OnSettingsChanged()
+    {
+        Raise(nameof(IsEnabled));
+        Raise(nameof(UseMode));
+        Raise(nameof(UseDpi));
+        Raise(nameof(UseNightLight));
+    }
+
     public void Dispose()
     {
         _pm.KnownDevicesChanged -= OnKnownDevicesChanged;
         _pm.IgnoredDisplaysChanged -= OnIgnoredDisplaysChanged;
         _pm.SafeModeChanged -= OnSafeModeChanged;
+        _pm.SettingsChanged -= OnSettingsChanged;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

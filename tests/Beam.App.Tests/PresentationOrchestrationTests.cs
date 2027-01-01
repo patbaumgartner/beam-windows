@@ -171,6 +171,25 @@ public class PresentationOrchestrationTests
         new(@"KEY\default", "Data", RealDefaultOff, NightLightBlobCodec.Parse(RealDefaultOff));
 
     [Fact]
+    public void IsNightLightOn_ReportsTheState_OrUnknown()
+    {
+        using var h = new PresentationHarness(Topologies.MirroredWithMismatch(), ScaleAt200);
+        Assert.Null(h.Manager.IsNightLightOn()); // no readable value
+
+        NightLightSnapshot off = Snapshot();
+        h.NightLight.Snapshots = new[] { off };
+        Assert.False(h.Manager.IsNightLightOn());
+
+        NightLightBlob on = off.Blob with { State = off.Blob.State with { Active = true } };
+        h.NightLight.Snapshots = new[] { off, off with { Blob = on } };
+        Assert.True(h.Manager.IsNightLightOn());
+
+        h.NightLight.BeforeCall = () => throw new InvalidOperationException("registry");
+        Assert.Null(h.Manager.IsNightLightOn());
+        h.NightLight.BeforeCall = null;
+    }
+
+    [Fact]
     public async Task PausedSession_IgnoresDisplayChanges()
     {
         using var h = new PresentationHarness(Topologies.MirroredWithMismatch(), ScaleAt200);
