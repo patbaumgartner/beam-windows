@@ -69,7 +69,7 @@ beam/
   03-arc42/
     01 .. 12                    arc42 chapters
   04-adr/
-    ADR-0001 .. ADR-0019        architecture decisions (status varies: see each ADR)
+    ADR-0001 .. ADR-0020        architecture decisions (status varies: see each ADR)
   05-delivery/
     roadmap.md                  phases, exit criteria, definition of done
     presenter-edition-plan.md   0.2.0 plan (Phases A–D) and its evidence
