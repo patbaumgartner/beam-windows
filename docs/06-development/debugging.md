@@ -7,7 +7,7 @@ touching the debugger.
 
 | File | Purpose |
 |---|---|
-| `beam.log` | Human-readable line log: `[HH:mm:ss.fff] [tid=42] [INFO] [Category] message key=value` |
+| `beam.log` | Human-readable line log: `[yyyy-MM-dd HH:mm:ss.fff] [tid=42] [INFO] [Category] message key=value` |
 | `beam-detailed.jsonl` | One JSON object per line, machine-readable; **attach this to bug reports** |
 | `journal.json` | Crash journal: the intent to change display state, active until a verified restore |
 

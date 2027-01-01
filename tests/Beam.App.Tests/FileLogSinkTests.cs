@@ -61,6 +61,7 @@ public class FileLogSinkTests : IDisposable
         sink.Write(LogLevel.Info, "hello world", "Test", new[] { Pair("count", 3) });
 
         string text = File.ReadAllText(sink.LogPath);
+        Assert.Matches(@"^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\] ", text);
         Assert.Contains("[INFO]", text);
         Assert.Contains("[Test]", text);
         Assert.Contains("hello world", text);
