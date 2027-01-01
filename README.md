@@ -70,7 +70,10 @@ job — detect → fix → roll back. That gap is why Beam exists (full rational
   failing — Night Light off, DPI applied, extras on, stays Active until Undo) and *Undo projector
   mode*. Below that: Pause/Resume plus **Pause for 15 min / 1 h**, **Night Light**, **Ignore this
   display**, **Launch at sign-in**, **Settings…**, **Diagnostics…** and *Open log folder*.
-  Follows the Windows light or dark theme.
+- 🌗 **Light and dark** — the menu and both windows have the Windows 11 look and follow your theme.
+- 🔔 **Tells you about new versions** — once a day Beam asks GitHub for the latest release and adds
+  a line to the menu when there is one. It never downloads or installs anything by itself. This is
+  its only network access; switch it off under *Settings → General* and Beam stays offline.
 - 💠 **High-beam icon** — the tray icon and the `Beam.exe` icon are the scalable SVG in
   Pantone 638C over a deep halo, rasterised by `installer/generate-icon.ps1`; rendered
   crisp at any size and readable on light and dark taskbars (see
@@ -117,7 +120,14 @@ The suite runs on any Windows machine with the SDK; no projector is required. Se
 ## Usage
 
 <p>
-  <img src="docs/media/tray-menu.png" alt="Screenshot of the Beam tray menu while monitoring: status line, Apply projector mode now (Win+Alt+P), Undo projector mode, Pause Beam, Pause for 15 min, Pause for 1 h, Night Light (ticked), Ignore this display, Launch at sign-in, Settings, Diagnostics, Open log folder, Exit Beam" width="380">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/tray-menu-dark.png">
+    <img src="docs/media/tray-menu.png" alt="Screenshot of the Beam tray menu while monitoring: status line, Apply projector mode now (Win+Alt+P), Undo projector mode, Pause Beam, Pause for 15 min, Pause for 1 h, Night Light (ticked), Ignore this display, Launch at sign-in, Settings, Diagnostics, Open log folder, Exit Beam" width="280">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/settings-dark.png">
+    <img src="docs/media/settings.png" alt="Screenshot of the Beam settings window: General, Projector mode and While presenting sections, each with its options ticked" width="480">
+  </picture>
 </p>
 
 ### Tray
@@ -125,6 +135,7 @@ The suite runs on any Windows machine with the SDK; no projector is required. Se
 | Menu item | What it does |
 |---|---|
 | **Status** | Rich session header (read-only) |
+| **Update available** | Only there when a newer release exists; opens its download page |
 | **Apply projector mode now** | Manually run the fix (shows the global-hotkey hint); enabled only while idle. With no external monitor connected it **simulates** presentation mode (Night Light off, DPI applied, extras on) and stays Active until Undo |
 | **Undo projector mode** | One-click revert of an active fix (mode + DPI + Night Light + extras); enabled only while presenting |
 | **Pause / Resume** | Stop / restart reacting to display changes |

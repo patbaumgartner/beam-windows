@@ -23,6 +23,7 @@ Full records live in `../04-adr/`.
 | ADR-0017 | Presentation extras: keep-awake, DND, audio-to-HDMI via ports; never fail the session | Accepted | Medium |
 | ADR-0018 | Native 16:9 mode ranked first by default ("prefer native", switchable) | Accepted | Medium |
 | ADR-0019 | Settings store: schema-v1 JSON, atomic writes, unknown-key preservation | Accepted | Medium |
+| ADR-0020 | Anonymous daily update check, can be turned off; never installs by itself | Accepted | Medium |
 
 ## Decision dependencies
 

@@ -42,7 +42,7 @@ Error codes are stable strings (`display.test_failed`, `nightlight.parse_mismatc
 - Per-user only; named pipe ACL restricted to the current user SID.
 - Pipe messages validated (length, schema); no arbitrary commands.
 - No elevation; no driver; no HKLM.
-- No network access in MVP. Telemetry (later) opt-in, content-free, documented.
+- One network request: the daily update check, which can be turned off ([ADR-0020](../04-adr/ADR-0020-update-check.md)). Telemetry (later) opt-in, content-free, documented.
 - EDID serial stored as SHA-256, not raw.
 - Diagnostics export is user-initiated and previewed.
 

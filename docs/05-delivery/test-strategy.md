@@ -229,4 +229,4 @@ Use this in addition to the hardware matrix:
 - [ ] Kill the process during apply; restart; verify the journal restores the display.
 - [ ] Verify the tray at 100%, 150% and 200% DPI, light and dark taskbar.
 - [ ] Check `%LOCALAPPDATA%\Beam\beam.log` and `beam-detailed.jsonl` for unexpected errors.
-- [ ] Confirm no network calls (Resource Monitor or Fiddler).
+- [ ] Confirm the daily update check is the only network call, and that there is none with it turned off.
