@@ -51,6 +51,30 @@ public class AutomaticApplyTests
     }
 
     [Fact]
+    public async Task WuxgaProjector_1610Source_PassesVerification()
+    {
+        using var h = Create(WuxgaMirror(1920, 1080)); // 16:9 desktop on a 16:10 projector: bars
+        h.Mode.OnApply = () => h.Topology.Topology = WuxgaMirror(1920, 1200);
+
+        await h.Manager.CheckCurrentStateAsync();
+
+        Assert.Equal(SessionState.Active, h.Session.State);
+        Assert.Equal("1920x1200@60", h.Manager.CurrentStatus.AppliedSourceMode);
+    }
+
+    private static DisplayTopology WuxgaMirror(uint width, uint height)
+    {
+        DisplayPath projector = Topologies.Path(1, 2, "SONY PJ", false, true, width, height, 1920, 1200);
+        return new DisplayTopology(
+            new[]
+            {
+                Topologies.Path(0, 1, "Laptop", true, true, width, height, 3840, 2400),
+                projector with { Target = projector.Target with { NativeMode = new DisplayMode(1920, 1200, 60) } },
+            },
+            DisplayTopologyId.Clone);
+    }
+
+    [Fact]
     public async Task Undo_IsNotReappliedByTheSettledCheck()
     {
         using var h = Create(Topologies.MirroredWithMismatch());

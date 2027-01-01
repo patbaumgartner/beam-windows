@@ -517,9 +517,10 @@ public sealed class CliApp
         for (int attempt = 0; attempt < 20; attempt++)
         {
             DisplayTopology topology = _topology.Query();
-            bool sourceIs16x9 = topology.ActivePaths.Any(path => path.SourceMode is { } source
-                && AspectRatio.Classify(source) == AspectKind.SixteenNine);
-            if (topology.IsMirrored && sourceIs16x9 && !TriggerCondition.IsMet(topology))
+            DisplayMode? native = PresentationAspect.NativeModeOf(topology.ActivePaths);
+            bool sourceFits = topology.ActivePaths.Any(path => path.SourceMode is { } source
+                && PresentationAspect.IsAcceptable(source, native));
+            if (topology.IsMirrored && sourceFits && !TriggerCondition.IsMet(topology))
             {
                 return null;
             }
@@ -530,7 +531,7 @@ public sealed class CliApp
             }
         }
 
-        return "verify-after-apply failed: no settled 16:9 mirror without an aspect mismatch";
+        return "verify-after-apply failed: no settled mirror without an aspect mismatch";
     }
 
     private string? RollbackFailedApply(
