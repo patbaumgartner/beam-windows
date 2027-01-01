@@ -294,16 +294,22 @@ public sealed class PresentationManager : IDisposable
         }
     }
 
-    /// <summary>C1: fixed DPI target percent for the fix sequence; 0 = automatic. Persisted.</summary>
+    /// <summary>
+    /// C1: fixed DPI target percent for the fix sequence; 0 = automatic. Persisted.
+    /// Snapped to <see cref="DpiScaleLadder"/>, because Windows rejects any other value.
+    /// </summary>
     public int DpiTargetPercent
     {
         get => _dpiTargetPercent;
         set
         {
-            _dpiTargetPercent = value < 0 ? 0 : value;
+            _dpiTargetPercent = NormaliseDpiTarget(value);
             PersistSettings();
         }
     }
+
+    private static int NormaliseDpiTarget(int percent) =>
+        percent <= 0 ? 0 : DpiScaleLadder.Nearest(percent);
 
     /// <summary>C1/B2: rank the EDID-native 16:9 mode first when choosing the projector mode. Persisted.</summary>
     public bool PreferNativeMode
@@ -443,7 +449,7 @@ public sealed class PresentationManager : IDisposable
             _ignoredDisplays = (loaded.IgnoredDisplays ?? Array.Empty<string>()).ToList();
             _timedPauseMinutes = loaded.TimedPauseMinutes;
             _restoreOnDisconnect = loaded.RestoreOnDisconnect;
-            _dpiTargetPercent = loaded.DpiTargetPercent < 0 ? 0 : loaded.DpiTargetPercent;
+            _dpiTargetPercent = NormaliseDpiTarget(loaded.DpiTargetPercent);
             _preferNativeMode = loaded.PreferNativeMode;
             _knownDevices = loaded.KnownDevices ?? Array.Empty<DeviceProfile>();
             _firstRunToastShown = loaded.FirstRunToastShown;

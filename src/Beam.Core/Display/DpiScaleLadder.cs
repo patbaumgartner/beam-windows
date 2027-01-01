@@ -29,6 +29,12 @@ public static class DpiScaleLadder
         return -1;
     }
 
+    /// <summary>
+    /// The ladder value closest to <paramref name="percent"/> (the smaller one on a tie).
+    /// Windows accepts only ladder values, so anything else would fail to apply.
+    /// </summary>
+    public static int Nearest(int percent) => Values.MinBy(v => Math.Abs((long)v - percent));
+
     /// <summary>The percentage at a ladder index, clamped to the table bounds.</summary>
     public static int At(int index) => Values[Math.Clamp(index, 0, Values.Length - 1)];
 }
