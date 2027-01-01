@@ -112,18 +112,31 @@ public class PhaseCTrayUiTests
     // ── Tray menu and settings window stay in step ───────────────────────────────
 
     [Fact]
-    public void TrayMenu_OnOpening_ShowsSettingsChangedElsewhere()
+    public async Task TrayMenu_OnOpening_SaysWhenBeamIsSwitchedOff()
     {
         using var h = new Harness();
         using var tray = new TrayService(h.Session, presentation: h.Manager);
         using System.Windows.Forms.ContextMenuStrip menu = tray.BuildMenu();
-        System.Windows.Forms.ToolStripMenuItem dpi = Find(menu.Items, "Control DPI");
-        Assert.True(dpi.Checked);
+        Assert.Equal("Monitoring", menu.Items[0].Text);
 
-        h.Manager.UseDpi = false; // what the settings window does
+        await h.Manager.SetEnabledAsync(false); // what the settings window does
         tray.RefreshMenuState();
 
-        Assert.False(dpi.Checked);
+        Assert.Equal(TrayStrings.DisabledStatus, menu.Items[0].Text);
+    }
+
+    [Fact]
+    public void TrayMenu_LeadsWithTheMainAction_HasOneSettingsEntry_AndShowsTicks()
+    {
+        using var h = new Harness();
+        using var tray = new TrayService(h.Session, presentation: h.Manager);
+        using System.Windows.Forms.ContextMenuStrip menu = tray.BuildMenu();
+        List<string?> texts = Flatten(menu.Items).Select(i => i.Text).ToList();
+
+        Assert.StartsWith("Apply projector mode now", texts[1]);
+        Assert.Equal("Undo projector mode", texts[2]);
+        Assert.Single(texts, t => t!.StartsWith("Settings", StringComparison.Ordinal));
+        Assert.True(menu.ShowImageMargin); // the tick column
     }
 
     [Fact]
@@ -143,10 +156,6 @@ public class PhaseCTrayUiTests
         h.Manager.UseMode = true;
         Assert.Empty(raised);
     }
-
-    private static System.Windows.Forms.ToolStripMenuItem Find(
-        System.Windows.Forms.ToolStripItemCollection items, string text) =>
-        Flatten(items).Single(i => i.Text == text);
 
     private static IEnumerable<System.Windows.Forms.ToolStripMenuItem> Flatten(
         System.Windows.Forms.ToolStripItemCollection items) =>

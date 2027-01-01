@@ -159,6 +159,7 @@ internal static class Program
         LogUnhandledExceptions();
 
         ApplicationConfiguration.Initialize();
+        Application.SetColorMode(SystemColorMode.System); // the tray menu follows dark mode
 
         // Parse --hidden flag: autostart from the installer uses this to suppress the
         // initial balloon when nothing is presenting at boot time.

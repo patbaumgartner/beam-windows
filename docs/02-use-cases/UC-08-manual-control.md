@@ -21,16 +21,17 @@ User action.
 4. **CLI** (UC-16).
 
 ## Tray menu
-- Status line: `Display: Epson EB-2250U · 1920x1080 · 100% · Night Light off`
+- Status line, e.g. `Monitoring` or `Turned off in Settings`
 - `Apply projector mode now` (enabled while idle; with **no external monitor connected** it
   simulates presentation mode instead of failing — Night Light off, DPI applied, extras on,
   session stays Active until Undo)
-- `Restore laptop settings` / *Undo projector mode*
-- `Pause for 1 hour` / `Resume`
+- `Undo projector mode`
+- `Pause Beam` / `Resume`, `Pause for 15 min`, `Pause for 1 h`
+- `Night Light` (ticked while it is on)
 - `Ignore this display` (per current device; excludes it from the trigger)
-- `Settings...`
-- `Diagnostics...`
-- `Exit`
+- `Launch at sign-in`
+- `Settings…`, `Diagnostics…`, `Open log folder`
+- `Exit Beam`
 
 ## Main flow (manual apply)
 1. User chooses "Apply projector mode now".
