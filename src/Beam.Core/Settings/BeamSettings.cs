@@ -30,6 +30,7 @@ namespace Beam.Core.Settings;
 /// What to do with the projector while presenting: "Mirror" (duplicate, default) or
 /// "Extend" (projector as a second screen). See <see cref="PresentationTopologyExtensions"/>.
 /// </param>
+/// <param name="CheckForUpdates">Ask GitHub once a day for a newer release (default on). Off means no network access at all.</param>
 public sealed record BeamSettings(
     int Version,
     bool IsEnabled,
@@ -47,7 +48,8 @@ public sealed record BeamSettings(
     bool PreferNativeMode = true,
     IReadOnlyList<DeviceProfile>? KnownDevices = null,
     bool FirstRunToastShown = false,
-    string ProjectorTopology = PresentationTopologyExtensions.MirrorSetting)
+    string ProjectorTopology = PresentationTopologyExtensions.MirrorSetting,
+    bool CheckForUpdates = true)
 {
     /// <summary>
     /// Schema version written by this build. Bump on any breaking change. C1 fields are
@@ -74,7 +76,8 @@ public sealed record BeamSettings(
         PreferNativeMode: true,
         KnownDevices: Array.Empty<DeviceProfile>(),
         FirstRunToastShown: false,
-        ProjectorTopology: PresentationTopologyExtensions.MirrorSetting);
+        ProjectorTopology: PresentationTopologyExtensions.MirrorSetting,
+        CheckForUpdates: true);
 }
 
 /// <summary>

@@ -12,6 +12,7 @@ internal static class TrayStrings
     public const string DisabledStatus = "Turned off in Settings";
     public const string SettingsMenuItem = "Settings…";
     public const string DiagnosticsMenuItem = "Diagnostics…";
+    public static string UpdateMenuItem(Version version) => $"Update available: Beam {version}";
     public const string PauseForPrefix = "Pause for ";
 
     /// <summary>C2: shortcut hint shown on the "Apply projector mode now" item.</summary>
@@ -26,7 +27,7 @@ internal static class TrayStrings
     public const string SettingsWindowTitle = "Beam settings";
     public const string GeneralHeader = "General";
     public const string ProjectorModeHeader = "Projector mode";
-    public const string ExtrasHeader = "Extras";
+    public const string ExtrasHeader = "While presenting";
     public const string DevicesHeader = "Devices";
     public const string AdvancedHeader = "Advanced";
     public const string DpiAutoText = "Automatic";

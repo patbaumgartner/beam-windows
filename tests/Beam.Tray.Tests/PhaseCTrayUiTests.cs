@@ -126,12 +126,35 @@ public class PhaseCTrayUiTests
     }
 
     [Fact]
+    public void TrayMenu_ShowsAnUpdateLine_OnlyWhenThereIsOne()
+    {
+        using var h = new Harness();
+        using var tray = new TrayService(h.Session, presentation: h.Manager);
+        using System.Windows.Forms.ContextMenuStrip menu = tray.BuildMenu();
+        System.Windows.Forms.ToolStripItem line = menu.Items[1];
+        Version? update = null;
+        bool clicked = false;
+        tray.AvailableUpdate = () => update;
+        tray.UpdatePageRequested += () => clicked = true;
+
+        tray.RefreshMenuState();
+        Assert.False(line.Available);
+
+        update = new Version(0, 4, 0);
+        tray.RefreshMenuState();
+        Assert.True(line.Available);
+        Assert.Equal("Update available: Beam 0.4.0", line.Text);
+        line.PerformClick();
+        Assert.True(clicked);
+    }
+
+    [Fact]
     public void TrayMenu_LeadsWithTheMainAction_HasOneSettingsEntry_AndShowsTicks()
     {
         using var h = new Harness();
         using var tray = new TrayService(h.Session, presentation: h.Manager);
         using System.Windows.Forms.ContextMenuStrip menu = tray.BuildMenu();
-        List<string?> texts = Flatten(menu.Items).Select(i => i.Text).ToList();
+        List<string?> texts = Flatten(menu.Items).Where(i => i.Available).Select(i => i.Text).ToList();
 
         Assert.StartsWith("Apply projector mode now", texts[1]);
         Assert.Equal("Undo projector mode", texts[2]);

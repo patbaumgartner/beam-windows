@@ -59,6 +59,7 @@ public class SettingsStoreTests : IDisposable
             RestoreOnDisconnect = false,
             DpiTargetPercent = 175,
             PreferNativeMode = false,
+            CheckForUpdates = false,
             KnownDevices = new[]
             {
                 new DeviceProfile(@"monitor\DELL", "DELL U2718Q", false, "2026-11-22T12:00:00+00:00"),
@@ -84,6 +85,7 @@ public class SettingsStoreTests : IDisposable
         Assert.Equal(settings.RestoreOnDisconnect, loaded.RestoreOnDisconnect);
         Assert.Equal(settings.DpiTargetPercent, loaded.DpiTargetPercent);
         Assert.Equal(settings.PreferNativeMode, loaded.PreferNativeMode);
+        Assert.Equal(settings.CheckForUpdates, loaded.CheckForUpdates);
         DeviceProfile device = Assert.Single(loaded.KnownDevices ?? Array.Empty<DeviceProfile>());
         Assert.Equal(settings.KnownDevices![0], device);
         Assert.Equal(settings.FirstRunToastShown, loaded.FirstRunToastShown);

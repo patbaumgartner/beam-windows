@@ -134,6 +134,7 @@ public sealed class PresentationManager : IDisposable
     /// and each recorder fires its own settings save.</summary>
     private readonly object _devicesLock = new();
     private bool _firstRunToastShown;
+    private bool _checkForUpdates = BeamSettings.Defaults.CheckForUpdates;
     private Timer? _pauseTimer;
     private DateTimeOffset _pauseUntilUtc = DateTimeOffset.MinValue;
 
@@ -326,6 +327,17 @@ public sealed class PresentationManager : IDisposable
         }
     }
 
+    /// <summary>Whether Beam may ask GitHub for a newer release. Persisted.</summary>
+    public bool CheckForUpdates
+    {
+        get => _checkForUpdates;
+        set
+        {
+            _checkForUpdates = value;
+            PersistSettings();
+        }
+    }
+
     /// <summary>C1: displays seen before (Devices table in the settings window). Persisted.</summary>
     public IReadOnlyList<DeviceProfile> KnownDevices => _knownDevices;
 
@@ -358,6 +370,7 @@ public sealed class PresentationManager : IDisposable
         PreferNativeMode = _preferNativeMode,
         KnownDevices = _knownDevices.ToList(),
         FirstRunToastShown = _firstRunToastShown,
+        CheckForUpdates = _checkForUpdates,
     };
 
     /// <summary>Raised after any setting changed, on whichever thread changed it.</summary>
@@ -460,6 +473,7 @@ public sealed class PresentationManager : IDisposable
             _preferNativeMode = loaded.PreferNativeMode;
             _knownDevices = loaded.KnownDevices ?? Array.Empty<DeviceProfile>();
             _firstRunToastShown = loaded.FirstRunToastShown;
+            _checkForUpdates = loaded.CheckForUpdates;
             Log.Info("Settings loaded from disk", "Settings",
                 ("version", loaded.Version.ToString()),
                 ("isEnabled", _isEnabled.ToString()),

@@ -118,7 +118,8 @@ public sealed class SettingsStore : ISettingsStore
                 PreferNativeMode: GetBool(obj, nameof(BeamSettings.PreferNativeMode), BeamSettings.Defaults.PreferNativeMode),
                 KnownDevices: GetDeviceProfiles(obj, nameof(BeamSettings.KnownDevices)),
                 FirstRunToastShown: GetBool(obj, nameof(BeamSettings.FirstRunToastShown), BeamSettings.Defaults.FirstRunToastShown),
-                ProjectorTopology: GetString(obj, nameof(BeamSettings.ProjectorTopology), BeamSettings.Defaults.ProjectorTopology));
+                ProjectorTopology: GetString(obj, nameof(BeamSettings.ProjectorTopology), BeamSettings.Defaults.ProjectorTopology),
+                CheckForUpdates: GetBool(obj, nameof(BeamSettings.CheckForUpdates), BeamSettings.Defaults.CheckForUpdates));
 
             _raw = obj;
             return settings;
@@ -167,6 +168,7 @@ public sealed class SettingsStore : ISettingsStore
                     settings.KnownDevices ?? Array.Empty<DeviceProfile>());
                 obj[nameof(BeamSettings.FirstRunToastShown)] = settings.FirstRunToastShown;
                 obj[nameof(BeamSettings.ProjectorTopology)] = settings.ProjectorTopology;
+                obj[nameof(BeamSettings.CheckForUpdates)] = settings.CheckForUpdates;
 
                 string json = obj.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(_tmpPath, json);
