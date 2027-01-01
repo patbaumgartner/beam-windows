@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280">
   <!--
     Beam brand mark: the dashboard "high beam" symbol, a D-shaped headlamp with straight
-    light rays. Original artwork. Fill is the brand cyan Pantone 638C (#00AED8).
+    light rays, longest in the middle. Original artwork. Fill is the brand cyan Pantone 638C (#00AED8).
 
     The halo is the same geometry with a 10 units wider stroke in #0080B4, so the edge is
     even all round and the mark separates from pale taskbars. id="halo" lets renderers drop
     it, e.g. for the plain-cyan assets/beam-256.png. Four thick rays instead of five keep
     them apart at 16 px.
   -->
-  <g id="halo" fill="none" stroke="#0080B4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-5.5 0)">
-    <path stroke-width="34" d="M 28 62 H 80 M 28 114 H 80 M 28 166 H 80 M 28 218 H 80" />
+  <g id="halo" fill="none" stroke="#0080B4" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5 0)">
+    <path stroke-width="34" d="M 44 62 H 80 M 24 114 H 80 M 24 166 H 80 M 44 218 H 80" />
     <path stroke-width="36" d="M 146 46 H 158 C 222 46 262 88 262 140 C 262 192 222 234 158 234 H 146 C 134 234 128 228 128 216 V 64 C 128 52 134 46 146 46 Z" />
   </g>
-  <g fill="none" stroke="#00AED8" stroke-linecap="round" stroke-linejoin="round" transform="translate(-5.5 0)">
-    <path stroke-width="24" d="M 28 62 H 80 M 28 114 H 80 M 28 166 H 80 M 28 218 H 80" />
+  <g fill="none" stroke="#00AED8" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3.5 0)">
+    <path stroke-width="24" d="M 44 62 H 80 M 24 114 H 80 M 24 166 H 80 M 44 218 H 80" />
     <path stroke-width="26" d="M 146 46 H 158 C 222 46 262 88 262 140 C 262 192 222 234 158 234 H 146 C 134 234 128 228 128 216 V 64 C 128 52 134 46 146 46 Z" />
   </g>
 </svg>
