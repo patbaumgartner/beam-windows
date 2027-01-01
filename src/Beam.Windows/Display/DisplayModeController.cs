@@ -129,12 +129,8 @@ public sealed class DisplayModeController : IDisplayModeController
 
         string gdi = primary.SourceGdiName;
 
-        // B2/V8: the mode we want on the shared source is the projector's EDID-native
-        // 16:9 mode, so rank it first. First external target with a 16:9 native mode.
-        DisplayMode? nativeMode = topology.ActivePaths
-            .Where(p => !p.Target.IsInternal)
-            .Select(p => p.Target.NativeMode)
-            .FirstOrDefault(m => m is not null && AspectRatio.Classify(m) == AspectKind.SixteenNine);
+        // B2/V8: the mode we want on the shared source is the projector's EDID-native mode.
+        DisplayMode? nativeMode = PresentationAspect.NativeModeOf(topology.ActivePaths);
 
         Log.Info("Found shared source after clone", "DisplayMode",
             ("gdiName", gdi),
@@ -143,9 +139,9 @@ public sealed class DisplayModeController : IDisplayModeController
             ("nativeMode", nativeMode?.ToString() ?? "none"),
             ("topology", topology.ToString()));
 
-        // 3) Find the best 16:9 mode the shared source supports. Native 16:9 first
-        // (C1 policy toggle); then highest pixels, 60 Hz first, 30 Hz fallback.
-        string? modeError = TrySet16x9(gdi, nativeMode, preferNative);
+        // 3) Find the best mode in the projector's shape that the shared source supports.
+        // Native first (C1 policy toggle); then highest pixels, 60 Hz first, 30 Hz fallback.
+        string? modeError = TrySetBestMode(gdi, nativeMode, preferNative);
         if (modeError is null)
         {
             CaptureAppliedModes();
@@ -211,11 +207,8 @@ public sealed class DisplayModeController : IDisplayModeController
 
         string gdi = external.SourceGdiName;
 
-        // The projector's EDID-native 16:9 mode, ranked first when preferNative is on.
-        DisplayMode? nativeMode = external.Target.NativeMode is { } m
-            && AspectRatio.Classify(m) == AspectKind.SixteenNine
-                ? m
-                : null;
+        // The projector's EDID-native mode, ranked first when preferNative is on.
+        DisplayMode? nativeMode = PresentationAspect.NativeModeOf([external]);
 
         Log.Info("Found external source after extend", "DisplayMode",
             ("gdiName", gdi),
@@ -224,7 +217,7 @@ public sealed class DisplayModeController : IDisplayModeController
             ("nativeMode", nativeMode?.ToString() ?? "none"),
             ("topology", topology.ToString()));
 
-        string? modeError = TrySet16x9(gdi, nativeMode, preferNative);
+        string? modeError = TrySetBestMode(gdi, nativeMode, preferNative);
         if (modeError is null)
         {
             CaptureAppliedModes();
@@ -251,14 +244,15 @@ public sealed class DisplayModeController : IDisplayModeController
             !p.Target.IsInternal && !string.IsNullOrEmpty(p.SourceGdiName));
     }
 
-    private string? TrySet16x9(string gdi, DisplayMode? nativeMode = null, bool preferNative = true)
+    private string? TrySetBestMode(string gdi, DisplayMode? nativeMode, bool preferNative)
     {
-        // Pick the best 16:9 mode the display actually supports instead of hard-coding.
+        // Pick the best mode the display actually supports instead of hard-coding.
         // UC-12 rule 5: bounded to MaxCandidates attempts so a flaky driver cannot
         // keep us mutating forever.
-        IReadOnlyList<DisplayMode> ranked = BoundedCandidates(SelectBest16x9(gdi, nativeMode, preferNative));
+        IReadOnlyList<DisplayMode> ranked = BoundedCandidates(
+            RankModes(DisplayInventory.GetAvailableModes(gdi), nativeMode, preferNative));
 
-        Log.Info("Ranking 16:9 modes for shared source", "DisplayMode",
+        Log.Info("Ranking modes for the presentation source", "DisplayMode",
             ("gdiName", gdi),
             ("nativeMode", nativeMode?.ToString() ?? "none"),
             ("candidateCount", ranked.Count),
@@ -271,10 +265,10 @@ public sealed class DisplayModeController : IDisplayModeController
             return null; // Success.
         }
 
-        Log.Error("No supported 16:9 mode found for the shared source.", "DisplayMode",
+        Log.Error("No supported presentation mode found for the source.", "DisplayMode",
             ("gdiName", gdi),
             ("triedModes", ranked.Count.ToString()));
-        return "No supported 16:9 mode found for the shared source.";
+        return "No supported presentation mode found for the source.";
     }
 
     /// <summary>
@@ -327,7 +321,7 @@ public sealed class DisplayModeController : IDisplayModeController
 
             if (cds == DispChangeSuccessful)
             {
-                Log.Info("16:9 mode applied successfully", "DisplayMode",
+                Log.Info("Presentation mode applied successfully", "DisplayMode",
                     ("gdiName", gdi),
                     ("appliedMode", $"{mode.Width}x{mode.Height}@{mode.RefreshHz}Hz"));
                 return true;
@@ -356,18 +350,25 @@ public sealed class DisplayModeController : IDisplayModeController
         activePathCount > 1 ? SdcTopologyExtend : SdcTopologyInternal;
 
     /// <summary>
-    /// Ranks 16:9 modes: the EDID-native 16:9 mode first (B2/V8, when
-    /// <paramref name="preferNative"/> is on — C1 policy), then highest pixels,
+    /// Ranks the modes that have the projector's shape (<see cref="PresentationAspect"/>; 16:9
+    /// when unknown or when the source offers no such mode): the EDID-native mode first
+    /// (B2/V8, when <paramref name="preferNative"/> is on — C1 policy), then highest pixels,
     /// then 60 Hz over 30 Hz, then highest refresh. Pure helper so the ranking can be
     /// unit tested. The native boost is a reorder only — never invents or drops modes.
     /// </summary>
-    internal static IReadOnlyList<DisplayMode> Rank16x9(
+    internal static IReadOnlyList<DisplayMode> RankModes(
         IEnumerable<DisplayMode> modes, DisplayMode? nativeMode = null, bool preferNative = true)
     {
         ArgumentNullException.ThrowIfNull(modes);
 
-        return modes
-            .Where(m => AspectRatio.Classify(m) == AspectKind.SixteenNine)
+        List<DisplayMode> all = modes.ToList();
+        List<DisplayMode> matching = all.Where(m => PresentationAspect.Matches(m, nativeMode)).ToList();
+        if (matching.Count == 0)
+        {
+            matching = all.Where(m => PresentationAspect.Matches(m, null)).ToList();
+        }
+
+        return matching
             .OrderByDescending(m => preferNative && IsNativeMode(m, nativeMode) ? 1 : 0)
             .ThenByDescending(m => m.Pixels)
             .ThenBy(m => m.RefreshHz == 60 ? 0 : (m.RefreshHz == 30 ? 1 : 2))
@@ -385,14 +386,6 @@ public sealed class DisplayModeController : IDisplayModeController
         && mode.Width == nativeMode.Width
         && mode.Height == nativeMode.Height
         && Math.Abs(mode.RefreshHz - nativeMode.RefreshHz) <= 0.5;
-
-    /// <summary>
-    /// Ranks the 16:9 modes a display reports: native 16:9 first (when
-    /// <paramref name="preferNative"/>), then highest pixels, 60 Hz over 30 Hz.
-    /// </summary>
-    internal static IReadOnlyList<DisplayMode> SelectBest16x9(
-        string gdi, DisplayMode? nativeMode = null, bool preferNative = true) =>
-        Rank16x9(DisplayInventory.GetAvailableModes(gdi), preferNative ? nativeMode : null);
 
     /// <summary>Restores the original display topology and source modes.</summary>
     /// <returns>An error message, or null on success.</returns>

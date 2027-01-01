@@ -1416,9 +1416,9 @@ public sealed class PresentationManager : IDisposable
     }
 
     /// <summary>
-    /// UC-12 rule 4 verify (issue #1): the owned source must reach 16:9 within the bounded
-    /// settle window. Automatic apply must also clear its trigger; manual Apply is an
-    /// explicit 16:9 override and may intentionally present on a same-aspect projector.
+    /// UC-12 rule 4 verify (issue #1): the owned source must reach the projector's shape
+    /// (or 16:9) within the bounded settle window. Automatic apply must also clear its
+    /// trigger; manual Apply may intentionally present where no mismatch ever existed.
     /// Each re-query goes through <see cref="QueryTopology"/>, keeping the device cache fresh.
     /// </summary>
     private async Task<(string? Error, DisplayTopology Topology)> VerifyPresentationModeAsync(
@@ -1426,15 +1426,15 @@ public sealed class PresentationManager : IDisposable
         bool manual)
     {
         string verifyError = manual
-            ? "verify-after-mode failed: 16:9 presentation source was not established"
+            ? "verify-after-mode failed: presentation source mode was not established"
             : "verify-after-mode failed: mirror aspect mismatch still present after apply";
 
         DisplayTopology topology = first;
         for (int attempt = 1; ; attempt++)
         {
-            bool sourceIs16x9 = SelectPresentationSource(topology)?.SourceMode is { } source
-                && AspectRatio.Classify(source) == AspectKind.SixteenNine;
-            if (sourceIs16x9 && (manual || !TriggerCondition.IsMet(topology, EffectiveIgnoredIdentities())))
+            bool sourceFits = SelectPresentationSource(topology)?.SourceMode is { } source
+                && PresentationAspect.IsAcceptable(source, PresentationAspect.NativeModeOf(topology.ActivePaths));
+            if (sourceFits && (manual || !TriggerCondition.IsMet(topology, EffectiveIgnoredIdentities())))
             {
                 return (null, topology);
             }

@@ -9,7 +9,7 @@ public class DisplayModeControllerTests
     private static DisplayMode Mode(uint w, uint h, double hz) => new(w, h, hz);
 
     [Fact]
-    public void Rank16x9_FiltersOutNon169()
+    public void RankModes_FiltersOutNon169()
     {
         var modes = new[]
         {
@@ -19,14 +19,14 @@ public class DisplayModeControllerTests
             Mode(3840, 2160, 60), // 16:9
         };
 
-        var ranked = DisplayModeController.Rank16x9(modes);
+        var ranked = DisplayModeController.RankModes(modes);
 
         Assert.Equal(3, ranked.Count);
         Assert.All(ranked, m => Assert.Equal(AspectKind.SixteenNine, AspectRatio.Classify(m)));
     }
 
     [Fact]
-    public void Rank16x9_PrefersMostPixels()
+    public void RankModes_PrefersMostPixels()
     {
         var modes = new[]
         {
@@ -35,14 +35,14 @@ public class DisplayModeControllerTests
             Mode(1280, 720, 30),
         };
 
-        DisplayMode best = DisplayModeController.Rank16x9(modes).First();
+        DisplayMode best = DisplayModeController.RankModes(modes).First();
 
         Assert.Equal(3840u, best.Width);
         Assert.Equal(2160u, best.Height);
     }
 
     [Fact]
-    public void Rank16x9_LowRefreshFallback()
+    public void RankModes_LowRefreshFallback()
     {
         var modes = new[]
         {
@@ -52,21 +52,21 @@ public class DisplayModeControllerTests
         };
 
         // Same resolution: 60 Hz must beat 30 Hz.
-        var ranked = DisplayModeController.Rank16x9(modes);
+        var ranked = DisplayModeController.RankModes(modes);
         Assert.Equal(1920u, ranked[0].Width);   // most pixels first
         Assert.Equal(60.0, ranked[1].RefreshHz); // then 60 over 30 at 1280x720
         Assert.Equal(30.0, ranked[2].RefreshHz);
     }
 
     [Fact]
-    public void Rank16x9_Empty_WhenNo169Modes()
+    public void RankModes_Empty_WhenNo169Modes()
     {
         var modes = new[] { Mode(1920, 1200, 60), Mode(2560, 1600, 60) };
-        Assert.Empty(DisplayModeController.Rank16x9(modes));
+        Assert.Empty(DisplayModeController.RankModes(modes));
     }
 
     [Fact]
-    public void Rank16x9_Native16x9Mode_IsBoostedToFront()
+    public void RankModes_Native16x9Mode_IsBoostedToFront()
     {
         // B2/V8: the projector's EDID-native 1920x1080@60 wins over the 4K mode the
         // laptop source also supports.
@@ -77,7 +77,7 @@ public class DisplayModeControllerTests
             Mode(1280, 720, 60),
         };
 
-        var ranked = DisplayModeController.Rank16x9(modes, Mode(1920, 1080, 60));
+        var ranked = DisplayModeController.RankModes(modes, Mode(1920, 1080, 60));
 
         Assert.Equal(1920u, ranked[0].Width);
         Assert.Equal(1080u, ranked[0].Height);
@@ -85,7 +85,7 @@ public class DisplayModeControllerTests
     }
 
     [Fact]
-    public void Rank16x9_Native30HzProjector_30HzVariantWinsOver60()
+    public void RankModes_Native30HzProjector_30HzVariantWinsOver60()
     {
         // A 30 Hz-only room: native 1920x1080@30 must beat the @60 variant at the
         // same resolution, otherwise the projector gets a signal it cannot show.
@@ -95,51 +95,62 @@ public class DisplayModeControllerTests
             Mode(1920, 1080, 30), // native
         };
 
-        var ranked = DisplayModeController.Rank16x9(modes, Mode(1920, 1080, 30));
+        var ranked = DisplayModeController.RankModes(modes, Mode(1920, 1080, 30));
 
         Assert.Equal(30.0, ranked[0].RefreshHz);
     }
 
     [Fact]
-    public void Rank16x9_NativeRefreshTolerance_59p94Matches60()
+    public void RankModes_NativeRefreshTolerance_59p94Matches60()
     {
         // The CCD API reports 60000/1001 (59.94) while the driver list says 60.
         var modes = new[] { Mode(1920, 1080, 30), Mode(1920, 1080, 60) };
 
-        var ranked = DisplayModeController.Rank16x9(modes, Mode(1920, 1080, 60000.0 / 1001.0));
+        var ranked = DisplayModeController.RankModes(modes, Mode(1920, 1080, 60000.0 / 1001.0));
 
         Assert.Equal(60.0, ranked[0].RefreshHz);
     }
 
     [Fact]
-    public void Rank16x9_NativeNot16x9_IsIgnored()
+    public void RankModes_WuxgaProjector_MatchesItsShapeInsteadOfForcing16x9()
+    {
+        // Seen with a SONY projector: 1920x1080 on a 1920x1200 projector creates bars.
+        var modes = new[] { Mode(3840, 2400, 60), Mode(3840, 2160, 60), Mode(1920, 1200, 60), Mode(1920, 1080, 60) };
+
+        var ranked = DisplayModeController.RankModes(modes, Mode(1920, 1200, 59.95));
+
+        Assert.Equal(new[] { Mode(1920, 1200, 60), Mode(3840, 2400, 60) }, ranked);
+    }
+
+    [Fact]
+    public void RankModes_NativeShapeNotOffered_FallsBackTo16x9()
     {
         var modes = new[] { Mode(3840, 2160, 60), Mode(1920, 1080, 60) };
-        var native = Mode(1920, 1200, 60); // 16:10 native panel — must not be boosted
+        var native = Mode(1920, 1200, 60); // 16:10 projector, but the source has no 16:10 mode
 
-        var ranked = DisplayModeController.Rank16x9(modes, native);
+        var ranked = DisplayModeController.RankModes(modes, native);
 
         Assert.Equal(3840u, ranked[0].Width); // unchanged pixels-first order
         Assert.DoesNotContain(ranked, m => m.Height == 1200);
     }
 
     [Fact]
-    public void Rank16x9_NativeNotInDriverList_IsIgnored()
+    public void RankModes_NativeNotInDriverList_IsIgnored()
     {
         var modes = new[] { Mode(3840, 2160, 60), Mode(1920, 1080, 60) };
 
-        var ranked = DisplayModeController.Rank16x9(modes, Mode(2560, 1440, 60));
+        var ranked = DisplayModeController.RankModes(modes, Mode(2560, 1440, 60));
 
         Assert.Equal(3840u, ranked[0].Width);
         Assert.Equal(2, ranked.Count);
     }
 
     [Fact]
-    public void Rank16x9_NullNativeMode_KeepsPixelsFirst()
+    public void RankModes_NullNativeMode_KeepsPixelsFirst()
     {
         var modes = new[] { Mode(1920, 1080, 60), Mode(3840, 2160, 60) };
 
-        var ranked = DisplayModeController.Rank16x9(modes, null);
+        var ranked = DisplayModeController.RankModes(modes, null);
 
         Assert.Equal(3840u, ranked[0].Width);
     }

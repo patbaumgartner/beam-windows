@@ -62,7 +62,7 @@ public class DisplayModeControllerPropertyTests
     }
 
     [Fact]
-    public void Rank16x9_RandomInput_OutputIsSubsetOfInput_All169_SortedByPixels()
+    public void RankModes_RandomInput_OutputIsSubsetOfInput_All169_SortedByPixels()
     {
         var rng = new Random(42);
 
@@ -72,7 +72,7 @@ public class DisplayModeControllerPropertyTests
                 .Select(_ => Mode(Dims[rng.Next(Dims.Length)], Dims[rng.Next(Dims.Length)], 30 + rng.Next(0, 91)))
                 .ToList();
 
-            IReadOnlyList<DisplayMode> ranked = DisplayModeController.Rank16x9(input);
+            IReadOnlyList<DisplayMode> ranked = DisplayModeController.RankModes(input);
 
             Assert.All(ranked, m => Assert.Contains(m, input)); // never invents a mode
             Assert.All(ranked, m => Assert.Equal(AspectKind.SixteenNine, AspectRatio.Classify(m)));
@@ -85,10 +85,10 @@ public class DisplayModeControllerPropertyTests
     }
 
     [Fact]
-    public void Rank16x9_WithNativeMode_OutputIsSubset_All169_NativeFirstWhenPresent()
+    public void RankModes_WithNativeMode_OutputIsSubset_ProjectorShape_NativeFirstWhenPresent()
     {
         // B2 property: with a random EDID-native mode, the ranked output is still a
-        // pure reorder of the 16:9 input subset, and when the native mode is a 16:9
+        // pure reorder of the matching-shape input subset, and when the native mode is a 16:9
         // member of the input it is ranked first.
         var rng = new Random(99);
 
@@ -103,10 +103,10 @@ public class DisplayModeControllerPropertyTests
                 ? input[rng.Next(input.Count)]
                 : Mode(Dims[rng.Next(Dims.Length)], Dims[rng.Next(Dims.Length)], 30 + rng.Next(0, 91));
 
-            IReadOnlyList<DisplayMode> ranked = DisplayModeController.Rank16x9(input, native);
+            IReadOnlyList<DisplayMode> ranked = DisplayModeController.RankModes(input, native);
 
             Assert.All(ranked, m => Assert.Contains(m, input)); // reorder only — never invents a mode
-            Assert.All(ranked, m => Assert.Equal(AspectKind.SixteenNine, AspectRatio.Classify(m)));
+            AssertProjectorShape(input, native, ranked);
             Assert.True(ranked.Count <= input.Count);
 
             if (native is not null
@@ -125,7 +125,7 @@ public class DisplayModeControllerPropertyTests
     }
 
     [Fact]
-    public void Rank16x9_PreferNativeFalse_NativeModeIsNotBoosted()
+    public void RankModes_PreferNativeFalse_NativeModeIsNotBoosted()
     {
         // C1: when the user turns "prefer native" off, the native 16:9 mode must NOT be
         // ranked first — the ranking falls back to highest pixels, 60 Hz over 30 Hz.
@@ -137,8 +137,8 @@ public class DisplayModeControllerPropertyTests
         };
         DisplayMode native = Mode(1920, 1080, 60);
 
-        IReadOnlyList<DisplayMode> withNative = DisplayModeController.Rank16x9(input, native, preferNative: true);
-        IReadOnlyList<DisplayMode> withoutNative = DisplayModeController.Rank16x9(input, native, preferNative: false);
+        IReadOnlyList<DisplayMode> withNative = DisplayModeController.RankModes(input, native, preferNative: true);
+        IReadOnlyList<DisplayMode> withoutNative = DisplayModeController.RankModes(input, native, preferNative: false);
 
         Assert.Equal(Mode(1920, 1080, 60), withNative[0]);   // native first when preferred
         Assert.Equal(Mode(3840, 2160, 60), withoutNative[0]); // highest pixels first when not
@@ -147,7 +147,7 @@ public class DisplayModeControllerPropertyTests
     }
 
     [Fact]
-    public void Rank16x9_PreferNativeFalse_StillSubsetOfInput_All169()
+    public void RankModes_PreferNativeFalse_StillSubsetOfInput_ProjectorShape()
     {
         // C1 property: the preferNative flag only changes the order, never the membership.
         var rng = new Random(2026);
@@ -159,10 +159,10 @@ public class DisplayModeControllerPropertyTests
                 .ToList();
             DisplayMode? native = input.Count > 0 ? input[rng.Next(input.Count)] : null;
 
-            IReadOnlyList<DisplayMode> ranked = DisplayModeController.Rank16x9(input, native, preferNative: false);
+            IReadOnlyList<DisplayMode> ranked = DisplayModeController.RankModes(input, native, preferNative: false);
 
             Assert.All(ranked, m => Assert.Contains(m, input)); // never invents a mode
-            Assert.All(ranked, m => Assert.Equal(AspectKind.SixteenNine, AspectRatio.Classify(m)));
+            AssertProjectorShape(input, native, ranked);
             Assert.True(ranked.Count <= input.Count);
             if (native is not null && ranked.Count > 0
                 && AspectRatio.Classify(native) == AspectKind.SixteenNine
@@ -182,7 +182,7 @@ public class DisplayModeControllerPropertyTests
     [Fact]
     public void RankThenBound_RandomInput_SubsetOfInput_AndCappedAtMaxCandidates()
     {
-        // The full production pipeline (rank → bound, as used by TrySet16x9) must never
+        // The full production pipeline (rank → bound, as used by TrySetBestMode) must never
         // emit a mode that was not in the driver's list and never exceed the UC-12
         // rule 5 cap, no matter how many modes the driver reports.
         var rng = new Random(7);
@@ -194,7 +194,7 @@ public class DisplayModeControllerPropertyTests
                 .ToList();
 
             IReadOnlyList<DisplayMode> selected =
-                DisplayModeController.BoundedCandidates(DisplayModeController.Rank16x9(input));
+                DisplayModeController.BoundedCandidates(DisplayModeController.RankModes(input));
 
             Assert.True(selected.Count <= DisplayModeController.MaxCandidates);
             Assert.All(selected, m => Assert.Contains(m, input));
@@ -206,5 +206,13 @@ public class DisplayModeControllerPropertyTests
     {
         Assert.Throws<ArgumentNullException>(() => DisplayModeController.SelectFirstAccepted(null!, _ => true));
         Assert.Throws<ArgumentNullException>(() => DisplayModeController.SelectFirstAccepted(Array.Empty<DisplayMode>(), null!));
+    }
+
+    /// <summary>Every candidate has the native shape when the source offers one, else 16:9.</summary>
+    private static void AssertProjectorShape(
+        IReadOnlyList<DisplayMode> input, DisplayMode? native, IReadOnlyList<DisplayMode> ranked)
+    {
+        DisplayMode? shape = input.Any(m => PresentationAspect.Matches(m, native)) ? native : null;
+        Assert.All(ranked, m => Assert.True(PresentationAspect.Matches(m, shape), $"{m} vs native {native}"));
     }
 }
