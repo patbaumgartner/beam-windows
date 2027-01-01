@@ -75,8 +75,9 @@ public class DisplayMonitorStressTests
     [Fact]
     public async Task RapidConnectDisconnect_NoEventStorm()
     {
-        // Oscillating between 1 and 2 displays must not produce unbounded events; each
-        // distinct transition is one event, and identical states are deduplicated.
+        // Oscillating between 1 and 2 displays: each detected transition is exactly one
+        // event. Waiting for each one keeps this independent of timer resolution and load —
+        // two flips between polls are rightly invisible to a polling monitor.
         var current = Snapshot("A");
         var monitor = new DisplayMonitor(() => current, TimeSpan.FromMilliseconds(10));
         long events = 0;
@@ -84,25 +85,15 @@ public class DisplayMonitorStressTests
 
         monitor.Start();
 
-        for (int i = 0; i < 10; i++)
+        for (int i = 1; i <= 20; i++)
         {
-            current = Snapshot("A", "B"); // connect
-            await Task.Delay(20);
-            current = Snapshot("A");      // disconnect
-            await Task.Delay(20);
+            current = i % 2 == 1 ? Snapshot("A", "B") : Snapshot("A"); // connect / disconnect
+            await WaitUntilAsync(() => Volatile.Read(ref events) >= i);
         }
 
-        // Allow the loop to process.
-        await WaitUntilAsync(() => Volatile.Read(ref events) >= 10);
-
-        // Dedup: repeating the same alternation after settling must not add events.
-        long settled = Volatile.Read(ref events);
-        current = Snapshot("A", "B");
-        await Task.Delay(60);
-        current = Snapshot("A");
-        await Task.Delay(60);
-        // At most 2 more events from the trailing changes.
-        Assert.True(Volatile.Read(ref events) <= settled + 2, $"event storm detected: {events}");
+        // Dedup: polling an unchanged state must not add events.
+        await Task.Delay(100);
+        Assert.Equal(20, Volatile.Read(ref events));
 
         monitor.Stop();
     }
