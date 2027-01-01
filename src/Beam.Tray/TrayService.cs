@@ -32,6 +32,7 @@ public sealed class TrayService : IDisposable
 
     private ToolStripMenuItem? _pauseItem;
     private ToolStripMenuItem? _statusItem;
+    private ToolStripMenuItem? _updateItem;
     private ToolStripMenuItem? _startupItem;
     private ToolStripMenuItem? _applyItem;
     private ToolStripMenuItem? _undoItem;
@@ -67,6 +68,10 @@ public sealed class TrayService : IDisposable
     private HotkeyHostForm? _hotkeyHost;
 
     public event Action? ExitRequested;
+    public event Action? UpdatePageRequested;
+
+    /// <summary>Supplies the newer release, if any. Read each time the menu opens.</summary>
+    internal Func<Version?>? AvailableUpdate { get; set; }
 
     public TrayService(
         SessionManager session,
@@ -227,6 +232,11 @@ public sealed class TrayService : IDisposable
         // Status (read-only header).
         _statusItem = new ToolStripMenuItem(MenuStatusText(_session.State)) { Enabled = false };
         menu.Items.Add(_statusItem);
+
+        // Only there when a newer release exists; no balloon, as the user may be on stage.
+        _updateItem = new ToolStripMenuItem { Visible = false };
+        _updateItem.Click += (_, _) => UpdatePageRequested?.Invoke();
+        menu.Items.Add(_updateItem);
         menu.Items.Add(new ToolStripSeparator());
 
         // Manual actions. Enabled state is derived from the session state so a click is
@@ -764,6 +774,12 @@ public sealed class TrayService : IDisposable
         if (_statusItem is not null)
         {
             _statusItem.Text = MenuStatusText(_session.State);
+        }
+        if (_updateItem is not null)
+        {
+            Version? update = AvailableUpdate?.Invoke();
+            _updateItem.Visible = update is not null;
+            _updateItem.Text = update is null ? string.Empty : TrayStrings.UpdateMenuItem(update);
         }
         if (_pauseItem is not null)
         {

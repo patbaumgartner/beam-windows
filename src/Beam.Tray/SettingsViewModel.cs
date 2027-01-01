@@ -20,6 +20,9 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
     /// <summary>Opens the log folder; injected by the composition root (host concern).</summary>
     public Action? OpenLogFolder { get; set; }
 
+    /// <summary>Shown next to the update setting, e.g. "Beam 0.4.0".</summary>
+    public string VersionText { get; init; } = "Beam";
+
     public SettingsViewModel(PresentationManager pm)
     {
         _pm = pm ?? throw new ArgumentNullException(nameof(pm));
@@ -104,6 +107,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
             };
         }
     }
+
+    public bool CheckForUpdates { get => _pm.CheckForUpdates; set { _pm.CheckForUpdates = value; Raise(); } }
 
     // ── Projector mode ───────────────────────────────────────────────────────────
 
@@ -240,6 +245,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         _pm.RestoreOnDisconnect = d.RestoreOnDisconnect;
         _pm.DpiTargetPercent = d.DpiTargetPercent;
         _pm.PreferNativeMode = d.PreferNativeMode;
+        _pm.CheckForUpdates = d.CheckForUpdates;
         foreach (string identity in _pm.IgnoredDisplays.ToList())
         {
             _pm.UnignoreDisplay(identity);
@@ -267,6 +273,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged, IDisposable
         Raise(nameof(DpiTargetPercent));
         Raise(nameof(DpiTargetAuto));
         Raise(nameof(PreferNativeMode));
+        Raise(nameof(CheckForUpdates));
         Raise(nameof(IgnoredDisplays));
         Raise(nameof(Devices));
     }

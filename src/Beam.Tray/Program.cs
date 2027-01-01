@@ -8,6 +8,7 @@ using Beam.App.Sessions;
 using Beam.App.Settings;
 using Beam.App.Startup;
 using Beam.App.Status;
+using Beam.App.Updates;
 using Beam.Core.Diagnostics;
 using Beam.Core.Input;
 using Beam.Core.Startup;
@@ -238,12 +239,14 @@ internal static class Program
 
         // C1/C4: the tray menu's "Settings…" / "Diagnostics…" open the WPF windows
         // hosted inside this single exe (no MSIX packaging needed).
-        string appVersion = typeof(Program).Assembly.GetName().Version?.ToString() ?? "unknown";
+        Version version = typeof(Program).Assembly.GetName().Version ?? new Version(0, 0, 0);
+        string appVersion = version.ToString();
         string statusPath = Path.Combine(FileLogSink.DefaultDirectory, "status.json");
         string[] diagSecrets = { Environment.MachineName, Environment.UserName }; // A4: redacted from exports
         var settingsWindow = new SingleWindow(() => new SettingsWindow(new SettingsViewModel(presentation)
         {
             OpenLogFolder = () => OpenLogFolder(),
+            VersionText = $"Beam {version.ToString(3)}",
         }));
         var diagnosticsWindow = new SingleWindow(() => new DiagnosticsWindow(new DiagnosticsViewModel(
             presentation, session, timeline, appVersion,
@@ -315,6 +318,14 @@ internal static class Program
         // tray menu reads this cache on the UI thread and must never query displays there.
         _ = Task.Run(() => presentation.RefreshExternalPaths());
 
+        // Ask for a newer release once things have settled. It only adds a line to the menu.
+        using var updates = new UpdateChecker(
+            version, () => presentation.CheckForUpdates, GitHubReleases.FetchLatestTagAsync);
+        presentation.SettingsChanged += updates.OnSettingsChanged;
+        context.Tray.AvailableUpdate = () => updates.Available;
+        context.Tray.UpdatePageRequested += OpenReleasePage;
+        updates.Start(TimeSpan.FromMinutes(1));
+
         // Apply the fix immediately if a mismatch is already present at startup.
         _ = presentation.CheckCurrentStateAsync();
 
@@ -361,6 +372,21 @@ internal static class Program
                 Log.Exception(ex, "Crash", ("source", "AppDomain"), ("terminating", e.IsTerminating));
             }
         };
+    }
+
+    private static void OpenReleasePage()
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(GitHubReleases.LatestReleasePage)
+            {
+                UseShellExecute = true,
+            })?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Could not open the release page", "Update", ("error", ex.Message));
+        }
     }
 
     /// <summary>A7: opens the log folder in Explorer (explicit shell launch).</summary>
