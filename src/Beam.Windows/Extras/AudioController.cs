@@ -414,7 +414,10 @@ public sealed class AudioController : IAudioController
         var policy = (IPolicyConfig)new PolicyConfigClientClass();
         try
         {
-            return policy.SetDefaultEndpoint(deviceId, ERole.Multimedia) == 0
+            // Windows' own "default device" covers Console and Multimedia; apps pick either.
+            // Communications is left alone so calls stay on the user's headset.
+            return policy.SetDefaultEndpoint(deviceId, ERole.Console) == 0
+                && policy.SetDefaultEndpoint(deviceId, ERole.Multimedia) == 0
                 && IsDefaultRenderEndpoint(deviceId);
         }
         finally
