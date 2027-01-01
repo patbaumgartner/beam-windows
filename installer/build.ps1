@@ -20,11 +20,14 @@ if ([string]::IsNullOrWhiteSpace($Version)) {
     $Version = $props.Project.PropertyGroup.Version
 }
 
-# .NET 11 SDK may be installed per-user (no admin on this machine).
-$dotnet = "dotnet"
-if ($env:LOCALAPPDATA -and (Test-Path "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe")) {
-    $dotnet = "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe"
-}
+# The SDK may be installed machine-wide or per-user (no admin). Use the first one that
+# satisfies global.json: "dotnet --version" fails when no matching SDK is present.
+$dotnet = @("dotnet", "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe") | Where-Object {
+    if (-not (Get-Command $_ -ErrorAction SilentlyContinue)) { return $false }
+    & $_ --version *> $null
+    $LASTEXITCODE -eq 0
+} | Select-Object -First 1
+if (-not $dotnet) { throw "No .NET SDK matching global.json was found." }
 
 $publishDirs = @(
     (Join-Path $root "src\Beam.Tray\bin\Release\net11.0-windows\publish"),
