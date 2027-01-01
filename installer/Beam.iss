@@ -49,7 +49,7 @@ Name: "cli"; Description: "Beam command-line interface (Beam.Cli.exe)"; Types: f
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional icons:"; Flags: unchecked
-Name: "autostart"; Description: "Launch Beam at &sign-in"; GroupDescription: "Startup:"; Flags: unchecked
+Name: "autostart"; Description: "Launch Beam at &sign-in"; GroupDescription: "Startup:"
 
 [Files]
 ; Tray app (core).
@@ -124,6 +124,17 @@ begin
   QuotedCommand := '"' + BareCommand + '" --hidden';
   if (CompareText(Value, BareCommand) = 0) or (CompareText(Value, QuotedCommand) = 0) then
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Beam');
+end;
+
+{ Beam restores the display when it exits, so it must exit before its files go away. }
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  while Result and CheckForMutexes('Local\Beam.SingleInstance') do
+    Result := SuppressibleMsgBox(
+      'Beam is still running.' + #13#10#13#10 +
+      'Right-click its tray icon, choose "Exit Beam", then click Retry.',
+      mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
