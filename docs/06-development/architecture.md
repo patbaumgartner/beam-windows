@@ -55,11 +55,12 @@ crash can be recovered on the next launch.
 | Trigger rule (`IsMet`) | `Beam.Core.Display.TriggerCondition` | One definition shared by tray and CLI |
 | Session state machine | `Beam.App.Sessions.SessionManager` | Host-independent; the only place transitions are logged |
 | Apply/restore sequence | `Beam.App.Presentation.PresentationManager` | Serialises work, owns the journal handshake |
+| Update check | `Beam.App.Updates.UpdateChecker` + `Beam.Core.Updates.ReleaseTag` | The only network access; the version rule is pure |
 | Crash journal | `Beam.App.Journal.JournalStore` | Atomic file I/O, no Windows dependency |
 | Logging | `Beam.Core.Diagnostics.Log` + `Beam.App.Diagnostics.FileLogSink` | Domain logs to an abstraction; production sink is installed by the root |
 | Display/topology Win32 | `Beam.Windows.Display` | The only place CCD/P/Invoke lives |
 | Night Light CloudStore | `Beam.Windows.NightLight` | The only place registry/blob writes live |
-| Tray UI | `Beam.Tray` | WinForms message loop, menu, icon |
+| Tray UI | `Beam.Tray` | WinForms message loop, menu, icon; WPF settings and diagnostics windows |
 | CLI parsing/commands | `Beam.Cli` (`CliApp`, `CommandLineParser`) | Testable without a process |
 | Process wiring | `Beam.Tray.Program`, `Beam.Cli.Program` | Composition roots |
 
@@ -74,7 +75,7 @@ Monitor (250 ms poll)
                                                   1. Snapshot Night Light
                                                   2. Journal.BeginApply   ← before mutation
                                                   3. Night Light OFF
-                                                  4. Clone + best 16:9
+                                                  4. Clone + best mode in the projector's shape
                                                   5. Optimal DPI
                                                   6. Session.Active
 ```
