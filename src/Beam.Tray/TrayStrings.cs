@@ -9,6 +9,7 @@ namespace Beam.Tray;
 internal static class TrayStrings
 {
     // Tray menu (C2 additions).
+    public const string DisabledStatus = "Turned off in Settings";
     public const string SettingsMenuItem = "Settings…";
     public const string DiagnosticsMenuItem = "Diagnostics…";
     public const string PauseForPrefix = "Pause for ";

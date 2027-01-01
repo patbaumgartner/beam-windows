@@ -35,11 +35,7 @@ public sealed class TrayService : IDisposable
     private ToolStripMenuItem? _startupItem;
     private ToolStripMenuItem? _applyItem;
     private ToolStripMenuItem? _undoItem;
-    private ToolStripMenuItem? _enableItem;
     private ToolStripMenuItem? _nightLightItem;
-    private ToolStripMenuItem? _policyModeItem;
-    private ToolStripMenuItem? _policyDpiItem;
-    private ToolStripMenuItem? _policyNightLightItem;
     private ToolStripMenuItem? _ignoreMenu;
     private readonly List<ToolStripMenuItem> _pausePresetItems = new();
     private ContextMenuStrip? _menu;
@@ -209,10 +205,11 @@ public sealed class TrayService : IDisposable
     internal ContextMenuStrip BuildMenu()
     {
         var menu = new ContextMenuStrip();
-        menu.ShowImageMargin = false;
+        TrayMenuRenderer.Attach(menu);
         menu.Opening += (_, _) =>
         {
             NormaliseCursor(menu);
+            TrayMenuRenderer.ScaleTickColumn(menu); // the DPI may have changed since last time
             RefreshMenuState();
         };
         menu.Opened += (_, _) =>
@@ -228,8 +225,39 @@ public sealed class TrayService : IDisposable
         };
 
         // Status (read-only header).
-        _statusItem = new ToolStripMenuItem(StatusText(_session.State)) { Enabled = false };
+        _statusItem = new ToolStripMenuItem(MenuStatusText(_session.State)) { Enabled = false };
         menu.Items.Add(_statusItem);
+        menu.Items.Add(new ToolStripSeparator());
+
+        // Manual actions. Enabled state is derived from the session state so a click is
+        // never a no-op (see TrayPresentation.CanApplyNow / CanUndo). C2: the label
+        // carries the global-hotkey shortcut hint when one is configured.
+        _applyItem = new ToolStripMenuItem(TrayPresentation.ApplyItemText(HotkeyDisplay()))
+        {
+            Enabled = TrayPresentation.CanApplyNow(_session.State),
+        };
+        _applyItem.Click += (_, _) =>
+        {
+            Log.Info("Apply-now requested from tray menu", "Tray",
+                ("state", _session.State.ToString()));
+            ApplyNowRequested?.Invoke();
+        };
+        menu.Items.Add(_applyItem);
+
+        // UC-09: one-click undo of an active fix (roadmap 1.12). Wired to RestoreNowAsync
+        // in the composition root; enabled only while a fix is actually active (AC3).
+        _undoItem = new ToolStripMenuItem("Undo projector mode")
+        {
+            Enabled = TrayPresentation.CanUndo(_session.State),
+        };
+        _undoItem.Click += (_, _) =>
+        {
+            Log.Info("Undo requested from tray menu", "Tray",
+                ("state", _session.State.ToString()));
+            RestoreRequested?.Invoke();
+        };
+        menu.Items.Add(_undoItem);
+
         menu.Items.Add(new ToolStripSeparator());
 
         // Pause / resume — the label is kept in sync with the session state in
@@ -295,36 +323,10 @@ public sealed class TrayService : IDisposable
             }
         }
 
-        // Launch at sign-in (registry HKCU Run key). Matches Windows Settings wording.
-        // CheckOnClick is left off so we control the check state: the toggle performs the
-        // registry write, shows a balloon confirmation, and reverts on failure.
-        _startupItem = new ToolStripMenuItem("Launch at sign-in")
-        {
-            Checked = _startupEnabled,
-        };
-        _startupItem.Click += (_, _) => ToggleStartup();
-        menu.Items.Add(_startupItem);
-
-        // Settings submenu (roadmap 1.13): master switch, manual Night Light toggle, and
-        // the policy toggles that gate the fix sequence. Only present when the engine is
-        // wired in (always true in the tray app; null in tests).
+        // Only what people change on the spot lives here; everything else is in the
+        // settings window. Only present when the engine is wired in (null in some tests).
         if (_presentation is not null)
         {
-            var settings = new ToolStripMenuItem("Settings");
-
-            _enableItem = new ToolStripMenuItem("Enable Beam")
-            {
-                Checked = _presentation.IsEnabled,
-                CheckOnClick = true,
-            };
-            _enableItem.Click += (_, _) =>
-            {
-                bool enabled = _enableItem.Checked;
-                Log.Info("Enable Beam toggled from tray menu", "Tray", ("enabled", enabled.ToString()));
-                _ = _presentation.SetEnabledAsync(enabled);
-            };
-            settings.DropDownItems.Add(_enableItem);
-
             _nightLightItem = new ToolStripMenuItem("Night Light")
             {
                 Enabled = false, // until the first background read says what the state is
@@ -336,35 +338,7 @@ public sealed class TrayService : IDisposable
                 Log.Info("Night Light toggled manually from tray menu", "Tray", ("on", on.ToString()));
                 _ = _presentation.SetNightLightAsync(on);
             };
-            settings.DropDownItems.Add(_nightLightItem);
-
-            var policy = new ToolStripMenuItem("Policy");
-            _policyModeItem = new ToolStripMenuItem("Control display mode")
-            {
-                Checked = _presentation.UseMode,
-                CheckOnClick = true,
-            };
-            _policyModeItem.Click += (_, _) => _presentation.UseMode = _policyModeItem.Checked;
-            policy.DropDownItems.Add(_policyModeItem);
-
-            _policyDpiItem = new ToolStripMenuItem("Control DPI")
-            {
-                Checked = _presentation.UseDpi,
-                CheckOnClick = true,
-            };
-            _policyDpiItem.Click += (_, _) => _presentation.UseDpi = _policyDpiItem.Checked;
-            policy.DropDownItems.Add(_policyDpiItem);
-
-            _policyNightLightItem = new ToolStripMenuItem("Turn Night Light off in fix")
-            {
-                Checked = _presentation.UseNightLight,
-                CheckOnClick = true,
-            };
-            _policyNightLightItem.Click += (_, _) => _presentation.UseNightLight = _policyNightLightItem.Checked;
-            policy.DropDownItems.Add(_policyNightLightItem);
-            settings.DropDownItems.Add(policy);
-
-            menu.Items.Add(settings);
+            menu.Items.Add(_nightLightItem);
 
             // B5: per-display "Ignore this display" submenu (UC-08/UC-10 subset, V5).
             // Rebuilt from the engine's cached external paths — never a live display
@@ -374,36 +348,17 @@ public sealed class TrayService : IDisposable
             RebuildIgnoreItems();
         }
 
+        // Launch at sign-in (registry HKCU Run key). Matches Windows Settings wording.
+        // CheckOnClick is left off so we control the check state: the toggle performs the
+        // registry write, shows a balloon confirmation, and reverts on failure.
+        _startupItem = new ToolStripMenuItem("Launch at sign-in")
+        {
+            Checked = _startupEnabled,
+        };
+        _startupItem.Click += (_, _) => ToggleStartup();
+        menu.Items.Add(_startupItem);
+
         menu.Items.Add(new ToolStripSeparator());
-
-        // Manual actions. Enabled state is derived from the session state so a click is
-        // never a no-op (see TrayPresentation.CanApplyNow / CanUndo). C2: the label
-        // carries the global-hotkey shortcut hint when one is configured.
-        _applyItem = new ToolStripMenuItem(TrayPresentation.ApplyItemText(HotkeyDisplay()))
-        {
-            Enabled = TrayPresentation.CanApplyNow(_session.State),
-        };
-        _applyItem.Click += (_, _) =>
-        {
-            Log.Info("Apply-now requested from tray menu", "Tray",
-                ("state", _session.State.ToString()));
-            ApplyNowRequested?.Invoke();
-        };
-        menu.Items.Add(_applyItem);
-
-        // UC-09: one-click undo of an active fix (roadmap 1.12). Wired to RestoreNowAsync
-        // in the composition root; enabled only while a fix is actually active (AC3).
-        _undoItem = new ToolStripMenuItem("Undo projector mode")
-        {
-            Enabled = TrayPresentation.CanUndo(_session.State),
-        };
-        _undoItem.Click += (_, _) =>
-        {
-            Log.Info("Undo requested from tray menu", "Tray",
-                ("state", _session.State.ToString()));
-            RestoreRequested?.Invoke();
-        };
-        menu.Items.Add(_undoItem);
 
         // C1/C4: open the settings and diagnostics windows (WPF, hosted by the
         // composition root). Only present when the engine is wired in.
@@ -425,8 +380,6 @@ public sealed class TrayService : IDisposable
             };
             menu.Items.Add(diagnosticsItem);
         }
-
-        menu.Items.Add(new ToolStripSeparator());
 
         // Supportability: open the log folder so beam-detailed.jsonl can be attached to a
         // bug report.
@@ -520,7 +473,7 @@ public sealed class TrayService : IDisposable
             return;
         }
 
-        _statusItem.Text = StatusText(evt.To);
+        _statusItem.Text = MenuStatusText(evt.To);
         if (_pauseItem is not null)
         {
             _pauseItem.Text = PauseItemText(evt.To);
@@ -810,7 +763,7 @@ public sealed class TrayService : IDisposable
     {
         if (_statusItem is not null)
         {
-            _statusItem.Text = StatusText(_session.State);
+            _statusItem.Text = MenuStatusText(_session.State);
         }
         if (_pauseItem is not null)
         {
@@ -840,11 +793,6 @@ public sealed class TrayService : IDisposable
         }
         if (_presentation is not null)
         {
-            // The settings window changes these too.
-            SetChecked(_enableItem, _presentation.IsEnabled);
-            SetChecked(_policyModeItem, _presentation.UseMode);
-            SetChecked(_policyDpiItem, _presentation.UseDpi);
-            SetChecked(_policyNightLightItem, _presentation.UseNightLight);
             RefreshNightLightInBackground();
         }
         if (_ignoreMenu is not null)
@@ -852,14 +800,6 @@ public sealed class TrayService : IDisposable
             // B5: rebuild from the cache, then refresh the cache off-thread (A6).
             RebuildIgnoreItems();
             RefreshDisplaysInBackground();
-        }
-    }
-
-    private static void SetChecked(ToolStripMenuItem? item, bool value)
-    {
-        if (item is not null)
-        {
-            item.Checked = value;
         }
     }
 
@@ -1149,6 +1089,12 @@ public sealed class TrayService : IDisposable
                 ToolTipIcon.Warning);
         }
     }
+
+    /// <summary>The header line; "Monitoring" would be untrue while Beam is switched off.</summary>
+    private string MenuStatusText(SessionState state) =>
+        state is SessionState.Idle && _presentation is { IsEnabled: false }
+            ? TrayStrings.DisabledStatus
+            : StatusText(state);
 
     private static string StatusText(SessionState state) => TrayPresentation.StatusText(state);
 
